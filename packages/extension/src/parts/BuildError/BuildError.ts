@@ -53,16 +53,21 @@ export const showError = async (
   ]
     .filter(Boolean)
     .join('\n\n')
+  const daemonUnavailable = error.errorCode === 'E_DOCKER_DAEMON_NOT_RUNNING'
   const isBuildFailure =
     /Command failed: [^\n]*\b(?:buildx build|docker build)\b/.test(
       error.errorMessage || '',
     )
+  const startupMessage = isBuildFailure
+    ? 'The container image could not be built. Run “Dev Containers: Show Full Logs” to see which build step failed.'
+    : 'The container could not be started. Run “Dev Containers: Show Full Logs” to see what went wrong.'
   await executeCommand('Dialog.show', {
     actionCommand: 'devcontainer.showLogs',
     actionLabel: 'Show Full Logs',
-    message: isBuildFailure
-      ? 'The container image could not be built. Run “Dev Containers: Show Full Logs” to see which build step failed.'
-      : 'The container could not be started. Run “Dev Containers: Show Full Logs” to see what went wrong.',
+    ...(daemonUnavailable && { errorCode: error.errorCode }),
+    message: daemonUnavailable
+      ? 'Could not connect to Docker. Start Docker or check your Docker connection, then run Reopen in Container again.'
+      : startupMessage,
     title: 'Could not open devcontainer',
     type: 'error',
   })

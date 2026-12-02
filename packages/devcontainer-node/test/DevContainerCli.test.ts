@@ -150,7 +150,7 @@ test('cliUp preserves the missing Docker cause, error code, and raw output', asy
   const workspaceFolder = await mkdtemp(
     join(tmpdir(), 'devcontainer-cli-error-'),
   )
-  const dockerPath = join(workspaceFolder, 'missing-docker')
+  const dockerPath = join(workspaceFolder, 'missing', 'docker')
   try {
     await mkdir(join(workspaceFolder, '.devcontainer'))
     await writeFile(
@@ -160,11 +160,12 @@ test('cliUp preserves the missing Docker cause, error code, and raw output', asy
     DevContainerCli.setDockerPath(dockerPath)
     const result = await DevContainerCli.cliUp({ workspaceFolder })
     expect(result).toMatchObject({
-      errorCode: 'ENOENT',
+      errorCode: 'E_DOCKER_NOT_INSTALLED',
       errorMessage: expect.stringContaining(
         `Container executable ${dockerPath} was not found`,
       ),
       exitCode: 1,
+      missingExecutable: dockerPath,
       ok: false,
       stderr: expect.stringContaining('ENOENT'),
       stdout: expect.stringContaining('"outcome":"error"'),

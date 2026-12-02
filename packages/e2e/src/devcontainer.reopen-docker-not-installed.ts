@@ -1,9 +1,6 @@
 import type { Test } from '@lvce-editor/test-worker'
 import { getWorkspaceUri } from '../helpers/getWorkspaceUri.ts'
 
-// Enable when the editor release includes structured dialog support.
-export const skip = 1
-
 export const name = 'devcontainer.reopen-docker-not-installed'
 
 export const test: Test = async ({
@@ -32,7 +29,7 @@ export const test: Test = async ({
     const heading = Locator('.DialogHeading')
     await expect(heading).toHaveText('Error: Docker executable not found')
     const errorCode = Locator('.DialogErrorCode')
-    await expect(errorCode).toContainText('ENOENT')
+    await expect(errorCode).toContainText('E_DOCKER_NOT_INSTALLED')
     await expect(errorMessage).toContainText(
       'Install Docker or check its configured path',
     )
