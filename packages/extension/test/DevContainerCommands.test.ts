@@ -82,7 +82,7 @@ await test('SSH rejection shows the real error and leaves the workspace unchange
 
 await test('missing Docker opens one structured dialog without a duplicate notification or rejection', async () => {
   result = {
-    errorCode: 'ENOENT',
+    errorCode: 'E_DOCKER_NOT_INSTALLED',
     errorMessage: 'stack trace',
     missingExecutable: 'docker',
     ok: false,
@@ -92,9 +92,32 @@ await test('missing Docker opens one structured dialog without a duplicate notif
   assert.equal(calls[0][0], 'Dialog.show')
   assert.partialDeepStrictEqual(calls[0][1], {
     actionCommand: 'devcontainer.installDocker',
-    errorCode: 'ENOENT',
+    errorCode: 'E_DOCKER_NOT_INSTALLED',
     title: 'Error: Docker executable not found',
   })
+})
+
+await test('an unavailable Docker daemon shows a readable dialog with its code and full logs', async () => {
+  result = {
+    errorCode: 'E_DOCKER_DAEMON_NOT_RUNNING',
+    errorMessage: 'DevContainerNode.cliUp failed with exit code 1',
+    ok: false,
+  }
+  await Commands.openWorkspace()
+  assert.deepEqual(calls, [
+    [
+      'Dialog.show',
+      {
+        actionCommand: 'devcontainer.showLogs',
+        actionLabel: 'Show Full Logs',
+        errorCode: 'E_DOCKER_DAEMON_NOT_RUNNING',
+        message:
+          'Could not connect to Docker. Start Docker or check your Docker connection, then run Reopen in Container again.',
+        title: 'Could not open devcontainer',
+        type: 'error',
+      },
+    ],
+  ])
 })
 
 await test('install action opens a fresh terminal before sending the host install command', async () => {

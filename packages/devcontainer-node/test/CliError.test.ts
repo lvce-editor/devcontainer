@@ -1,7 +1,7 @@
 import { expect, test } from '@jest/globals'
 import * as CliError from '../src/parts/CliError/CliError.ts'
 
-test('extracts missing Docker from the real CLI output format', () => {
+test('extracts a missing custom executable from the real CLI output format', () => {
   const stdout = JSON.stringify({
     description: 'An error occurred setting up the container.',
     message: 'spawn /missing docker ENOENT',
@@ -47,11 +47,6 @@ test('accepts a structured error on stderr and avoids duplicate messages', () =>
 
 test.each([
   ['{invalid json', 'Build failed', 'Build failed'],
-  [
-    'malformed {json',
-    'Cannot connect to the Docker daemon',
-    'Cannot connect to the Docker daemon',
-  ],
   ['Command failed', '', 'Command failed'],
   ['', '', ''],
   [
@@ -66,6 +61,38 @@ test.each([
     errorMessage,
   })
 })
+
+test.each([
+  '[2026-12-02T18:08:17.800Z] failed to connect to the docker API at unix:///var/run/docker.sock; check if the path is correct and if the daemon is running: dial unix /var/run/docker.sock: connect: no such file or directory',
+  'Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?',
+  'error during connect: Get "http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/_ping": open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.',
+])('diagnoses an unavailable Docker daemon from its log (%s)', (stderr) => {
+  const stdout = JSON.stringify({
+    message: 'Command failed: docker ps -q -a',
+    outcome: 'error',
+  })
+  expect(CliError.getCliError(stdout, stderr, 'docker')).toEqual({
+    errorCode: 'E_DOCKER_DAEMON_NOT_RUNNING',
+    errorMessage: 'Command failed: docker ps -q -a',
+  })
+})
+
+test.each([
+  [
+    'docker',
+    'failed to connect to the docker API; check if the daemon is running: connect: permission denied',
+  ],
+  ['podman', 'Cannot connect to the Docker daemon'],
+  ['docker', 'Command failed: docker ps -q -a'],
+])(
+  'preserves the fallback for other failures (%s, %s)',
+  (executable, stderr) => {
+    expect(CliError.getCliError('', stderr, executable)).toEqual({
+      errorCode: 'DEVCONTAINER_CLI_ERROR',
+      errorMessage: stderr,
+    })
+  },
+)
 
 test('does not diagnose missing Docker for a missing container file', () => {
   const stdout = JSON.stringify({
@@ -116,9 +143,7 @@ test('includes bounded CLI diagnostics for malformed output', () => {
       'DevContainerNode.cliUp exited with code 0 without a usable JSON result',
     ),
   })
-  expect(result.errorMessage).toContain(
-    'Standard error:\npermission denied',
-  )
+  expect(result.errorMessage).toContain('Standard error:\npermission denied')
   expect(result.errorMessage).toContain(
     'Standard output:\nstarting container\n{invalid json',
   )

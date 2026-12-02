@@ -40,6 +40,19 @@ const parseError = (output: string) => {
   }
 }
 
+const dockerDaemonErrors = [
+  /cannot connect to the docker daemon/i,
+  /failed to connect to the docker api[^\r\n]*daemon is running/i,
+  /error during connect:[^\r\n]*(?:dockerDesktopLinuxEngine|docker_engine)[^\r\n]*the system cannot find the file specified/i,
+]
+
+const isDockerDaemonDiagnostic = (line: string): boolean => {
+  return (
+    dockerDaemonErrors.some((pattern) => pattern.test(line)) &&
+    !/permission denied|access is denied/i.test(line)
+  )
+}
+
 export const getCliError = (
   stdout: string,
   stderr: string,
@@ -49,20 +62,37 @@ export const getCliError = (
   const cleanStderr = stripVTControlCharacters(stderr).trim()
   const parsed = parseError(cleanStdout) || parseError(cleanStderr)
   const detail = parsed?.errorMessage || cleanStderr || cleanStdout
-  const missingDocker = detail.split('\n').some((line) => {
+  const isDocker = /(?:^|[\\/])docker(?:\.exe)?$/i.test(dockerPath)
+  const missingExecutable = detail.split('\n').some((line) => {
     return (
       line === `spawn ${dockerPath} ENOENT` ||
       line === `Error: spawn ${dockerPath} ENOENT`
     )
   })
+  if (missingExecutable) {
+    return {
+      errorCode: isDocker
+        ? 'E_DOCKER_NOT_INSTALLED'
+        : parsed?.errorCode || 'ENOENT',
+      errorMessage: `Container executable ${dockerPath} was not found. Install it or check devcontainer.containerCli.\n${detail}`,
+      missingExecutable: dockerPath,
+    }
+  }
+
+  // The final JSON can contain only "Command failed" while Docker's
+  // connectivity diagnostic is in the preceding log.
+  const daemonUnavailable =
+    isDocker &&
+    [detail, cleanStderr, cleanStdout].some((output) =>
+      output.split('\n').some(isDockerDaemonDiagnostic),
+    )
   return {
-    ...(missingDocker && { missingExecutable: dockerPath }),
     errorCode:
       parsed?.errorCode ||
-      (missingDocker ? 'ENOENT' : 'DEVCONTAINER_CLI_ERROR'),
-    errorMessage: missingDocker
-      ? `Container executable ${dockerPath} was not found. Install it or check devcontainer.containerCli.\n${detail}`
-      : detail.slice(-2000),
+      (daemonUnavailable
+        ? 'E_DOCKER_DAEMON_NOT_RUNNING'
+        : 'DEVCONTAINER_CLI_ERROR'),
+    errorMessage: detail.slice(-2000),
   }
 }
 

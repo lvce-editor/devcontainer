@@ -83,8 +83,12 @@ export const openWorkspace = async (): Promise<void> => {
         `Failed to open devcontainer workspace: ${result.errorMessage || 'Unknown error'}`,
       )
       if (
-        result.errorCode === 'DEVCONTAINER_CLI_ERROR' ||
-        result.errorCode === 'DEVCONTAINER_JSON_PARSE_ERROR'
+        result.errorCode &&
+        [
+          'E_DOCKER_DAEMON_NOT_RUNNING',
+          'DEVCONTAINER_CLI_ERROR',
+          'DEVCONTAINER_JSON_PARSE_ERROR',
+        ].includes(result.errorCode)
       ) {
         await BuildError.showError(result, originalWorkspace)
         return
