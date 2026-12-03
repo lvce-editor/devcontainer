@@ -74,7 +74,7 @@ jobs:
         run: npx playwright test --config full-stack/playwright.config.ts --project ${{ matrix.browser }}
         working-directory: packages/playground
       - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && hashFiles('packages/playground/full-stack/test-results/**') != '' }}
+        if: ${{ !cancelled() && hashFiles('packages/playground/full-stack/test-results/**/*.zip', 'packages/playground/full-stack/test-results/**/*.png') != '' }}
         with:
           if-no-files-found: error
           name: full-stack-${{ matrix.browser }}-results
