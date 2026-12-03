@@ -13,8 +13,8 @@ test('missing Docker displays an actionable error code and message', async ({
   await writeFile(
     testFile,
     `
-import { testDockerNotInstalled } from '../helpers/testDockerNotInstalled.ts'
-export const test = async (context) => { throw await testDockerNotInstalled(context) }
+import { verifyDockerNotInstalled } from '../helpers/testDockerNotInstalled.ts'
+export const test = async (context) => { throw await verifyDockerNotInstalled(context) }
 `,
   )
   const errors: string[] = []

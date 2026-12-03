@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-worker'
 import { getWorkspaceUri } from './getWorkspaceUri.ts'
 import { waitForContainerWorkspace } from './waitForContainerWorkspace.ts'
 
-export const testReopen = async (
+export const verifyReopen = async (
   {
     Command,
     Devcontainer,
@@ -14,13 +14,24 @@ export const testReopen = async (
     Main,
     QuickPick,
     Settings,
-    Workspace,
-  }: Parameters<Test>[0],
+  }: Pick<
+    Parameters<Test>[0],
+    | 'Command'
+    | 'Devcontainer'
+    | 'Editor'
+    | 'Explorer'
+    | 'FileSystem'
+    | 'Locator'
+    | 'Main'
+    | 'QuickPick'
+    | 'Settings'
+    | 'expect'
+  >,
   containerCli?: string,
   label = 'Dev Containers: Reopen in Container',
 ): Promise<void> => {
   const localUri = await getWorkspaceUri({ Command }, 'reopen')
-  await Workspace.setPath(localUri)
+  await Command.execute('Workspace.setUri', localUri)
   const hostFile = Locator('.Explorer .TreeItem[aria-label="host-only.txt"]')
   await expect(hostFile).toBeVisible()
   if (containerCli)
@@ -92,7 +103,7 @@ export const testReopen = async (
     )
   } finally {
     try {
-      await Workspace.setPath(localUri)
+      await Command.execute('Workspace.setUri', localUri)
       await Devcontainer.remove()
     } finally {
       if (containerCli)

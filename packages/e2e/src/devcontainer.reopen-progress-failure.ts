@@ -9,10 +9,9 @@ export const test: Test = async ({
   expect,
   Locator,
   QuickPick,
-  Workspace,
 }) => {
   const localUri = await getWorkspaceUri({ Command }, 'javascript-node-24')
-  await Workspace.setPath(localUri)
+  await Command.execute('Workspace.setUri', localUri)
   await Devcontainer.setDockerPath(
     `${new URL(localUri).pathname}/missing-container-cli`,
   )

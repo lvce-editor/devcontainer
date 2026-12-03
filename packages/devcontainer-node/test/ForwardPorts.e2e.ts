@@ -47,7 +47,8 @@ const connectProcess = async (directory: string) => {
           method: request.method,
           url: request.url,
         })
-        .then(() => attached.resolve(), attached.reject)
+        .then(() => attached.resolve())
+        .catch(attached.reject)
     })
     await new Promise<void>((resolve, reject) => {
       server.once('error', reject)
@@ -203,10 +204,12 @@ for (const fixture of ['forward-ports', 'forward-ports-python']) {
         try {
           if (connection) {
             // Cleanup also works when startup reports a forwarding error.
-            const state = await connection.rpc.invoke('DevContainer.getState', {
-              workspaceFolder,
-            })
-            const { containerId: currentId } = state
+            const { containerId: currentId } = await connection.rpc.invoke(
+              'DevContainer.getState',
+              {
+                workspaceFolder,
+              },
+            )
             containerId = currentId ?? containerId
           }
           if (containerId) {

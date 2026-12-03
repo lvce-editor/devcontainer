@@ -44,7 +44,9 @@ const setWorkspaceProgressData = async (
 ): Promise<void> => {
   workspaceProgressState.data = data
   try {
-    await workspaceProgressState.registration?.refresh(workspaceProgressState.operationId)
+    await workspaceProgressState.registration?.refresh(
+      workspaceProgressState.operationId,
+    )
   } catch {
     // Workspace progress is optional and cannot interrupt container setup.
   }
@@ -100,16 +102,15 @@ export const run = async (
     let previous = ''
     const refresh = async (): Promise<void> => {
       const text = await Rpc.invoke('DevContainer.getProgress', progressId)
-      if (typeof text === 'string' && text !== previous) {
-        previous = text
-        await channel.replace(header + text)
-        const message = text.trim().split('\n').findLast(Boolean)
-        if (message)
-          await setWorkspaceProgressData({ message, status: 'in-progress' })
-        // Extension output storage currently has no change notifications. Refresh
-        // the visible channel without reopening the panel or changing selection.
-        await refreshOutput()
-      }
+      if (typeof text !== 'string' || text === previous) return
+      previous = text
+      await channel.replace(header + text)
+      const message = text.trim().split('\n').findLast(Boolean)
+      if (message)
+        await setWorkspaceProgressData({ message, status: 'in-progress' })
+      // Extension output storage currently has no change notifications. Refresh
+      // the visible channel without reopening the panel or changing selection.
+      await refreshOutput()
     }
     const poll = async (): Promise<void> => {
       try {

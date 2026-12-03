@@ -11,10 +11,9 @@ export const test: Test = async ({
   ComponentState,
   expect,
   Locator,
-  Workspace,
 }) => {
   const localUri = await getWorkspaceUri({ Command }, 'reopen-invalid')
-  await Workspace.setPath(localUri)
+  await Command.execute('Workspace.setUri', localUri)
   await Command.executeExtensionCommand('devcontainer.openWorkspace')
   const dialog = Locator('.DialogContent')
   await expect(dialog).toBeVisible()

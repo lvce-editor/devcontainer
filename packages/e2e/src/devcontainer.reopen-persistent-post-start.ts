@@ -10,10 +10,9 @@ export const test: Test = async ({
   expect,
   Locator,
   QuickPick,
-  Workspace,
 }) => {
   const localUri = await getWorkspaceUri({ Command }, 'reopen-persistent')
-  await Workspace.setPath(localUri)
+  await Command.execute('Workspace.setUri', localUri)
   try {
     await QuickPick.open()
     await QuickPick.setValue('>Dev Containers: Reopen in Container')
@@ -82,7 +81,7 @@ export const test: Test = async ({
       )
     }
   } finally {
-    await Workspace.setPath(localUri)
+    await Command.execute('Workspace.setUri', localUri)
     await Devcontainer.remove()
   }
 }

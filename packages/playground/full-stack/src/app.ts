@@ -86,15 +86,15 @@ start.onclick = () => {
 }
 stop.onclick = () => finish('Stopped. Run again to start a fresh environment.')
 if (
+  typeof WebAssembly !== 'object' ||
   !globalThis.isSecureContext ||
-  !('serviceWorker' in navigator) ||
-  typeof WebAssembly !== 'object'
+  !('serviceWorker' in navigator)
 ) {
   status.textContent =
     'Use a modern desktop browser over HTTPS to run this test.'
 } else if (
-  !globalThis.crossOriginIsolated ||
-  typeof SharedArrayBuffer === 'undefined'
+  typeof SharedArrayBuffer === 'undefined' ||
+  !globalThis.crossOriginIsolated
 ) {
   status.textContent =
     'Preparing browser isolation. If this message remains, allow service workers and reload in a modern desktop browser.'

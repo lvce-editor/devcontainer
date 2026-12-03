@@ -8,13 +8,12 @@ export const test: Test = async ({
   Devcontainer,
   expect,
   Locator,
-  Workspace,
 }) => {
   const localUri = await getWorkspaceUri(
     { Command },
     'docker-daemon-unavailable',
   )
-  await Workspace.setPath(localUri)
+  await Command.execute('Workspace.setUri', localUri)
   await Devcontainer.setDockerPath(`${new URL(localUri).pathname}/docker`)
   try {
     await Command.executeExtensionCommand('devcontainer.openWorkspace')

@@ -113,8 +113,8 @@ if (!supported)
   status.textContent =
     'Use a modern desktop browser over HTTPS to run this playground.'
 else if (
-  !globalThis.crossOriginIsolated ||
-  typeof SharedArrayBuffer === 'undefined'
+  typeof SharedArrayBuffer === 'undefined' ||
+  !globalThis.crossOriginIsolated
 ) {
   status.textContent =
     'Preparing browser isolation. If this message remains, allow service workers and reload in a modern desktop browser.'
