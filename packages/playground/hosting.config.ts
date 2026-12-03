@@ -3,7 +3,7 @@ import base from './playwright.config.ts'
 
 export default defineConfig({
   ...base,
-  reporter: 'list',
+  reporter: [['list'], ['json', { outputFile: 'test-results/hosting.json' }]],
   testDir: './test/hosting',
   timeout: 90_000,
   use: {
