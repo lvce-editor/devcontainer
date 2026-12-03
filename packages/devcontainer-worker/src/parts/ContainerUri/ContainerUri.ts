@@ -19,7 +19,7 @@ const encodeSegment = (segment: string): string =>
 
 export const create = (workspaceFolder: string): string => {
   const windowsPath = /^([a-zA-Z]:)[\\/](.*)$/.exec(workspaceFolder)
-  if (!workspaceFolder.startsWith('/') && !windowsPath) {
+  if (!windowsPath && !workspaceFolder.startsWith('/')) {
     throw new Error('Invalid devcontainer workspace folder')
   }
   const sourceSegments = windowsPath

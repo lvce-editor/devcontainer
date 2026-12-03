@@ -199,7 +199,7 @@ export const createDevContainer = ({
   const stop = async ({ workspaceFolder }: { workspaceFolder: string }) => {
     workspaceFolder = await WorkspaceFolder.toPath(workspaceFolder)
     const currentState = DevContainerState.get(workspaceFolder)
-    if (currentState?.status === 'starting' && cancelStart) {
+    if (cancelStart && currentState?.status === 'starting') {
       DevContainerState.remove(workspaceFolder)
       return cancelStart(workspaceFolder)
     }
@@ -236,7 +236,7 @@ export const createDevContainer = ({
   const remove = async ({ workspaceFolder }: { workspaceFolder: string }) => {
     workspaceFolder = await WorkspaceFolder.toPath(workspaceFolder)
     const currentState = DevContainerState.get(workspaceFolder)
-    if (currentState?.status === 'starting' && cancelStart) {
+    if (cancelStart && currentState?.status === 'starting') {
       DevContainerState.remove(workspaceFolder)
       return cancelStart(workspaceFolder)
     }

@@ -1,10 +1,9 @@
 import type { Test } from '@lvce-editor/test-worker'
 
-export const testDockerNotInstalled = async ({
+export const verifyDockerNotInstalled = async ({
   Command,
   Devcontainer,
-  Workspace,
-}: Parameters<Test>[0]): Promise<Error> => {
+}: Pick<Parameters<Test>[0], 'Command' | 'Devcontainer'>): Promise<Error> => {
   const source = new URL(import.meta.resolve('../fixtures/javascript-node-24'))
   const sourceUri =
     source.protocol === 'file:'
@@ -15,7 +14,7 @@ export const testDockerNotInstalled = async ({
     () => `/.tmp/fixtures/docker-not-installed-${crypto.randomUUID()}`,
   )
   await Command.execute('FileSystem.copy', sourceUri, targetUri)
-  await Workspace.setPath(targetUri)
+  await Command.execute('Workspace.setUri', targetUri)
   await Devcontainer.setDockerPath(
     `${new URL(targetUri).pathname}/missing-docker`,
   )

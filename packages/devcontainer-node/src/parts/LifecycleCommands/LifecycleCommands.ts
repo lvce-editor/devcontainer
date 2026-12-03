@@ -105,12 +105,10 @@ export const start = async (
   })
   child.once('close', (code, signal) => {
     value.running = false
-    if (operations.get(workspaceFolder) !== value) return
-    if (code !== 0) {
-      const reason = signal ?? `exit code ${code}`
-      value.errorMessage = `Devcontainer lifecycle commands failed (${reason}). See Dev Containers output.`
-      append(`\n${value.errorMessage}\n`)
-    }
+    if (code === 0 || operations.get(workspaceFolder) !== value) return
+    const reason = signal ?? `exit code ${code}`
+    value.errorMessage = `Devcontainer lifecycle commands failed (${reason}). See Dev Containers output.`
+    append(`\n${value.errorMessage}\n`)
   })
   await new Promise<void>((resolve, reject) => {
     child.once('spawn', resolve)

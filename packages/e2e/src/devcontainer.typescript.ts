@@ -1,13 +1,34 @@
 import type { Test } from '@lvce-editor/test-worker'
-import { testDevContainer } from '../helpers/testDevContainer.ts'
+import { verifyDevContainer } from '../helpers/testDevContainer.ts'
 
 export const name = 'devcontainer.typescript'
 
-export const test: Test = async (context) => {
-  await testDevContainer(context, {
-    fixture: 'typescript',
-    runtimeArgs: ['src/main.ts'],
-    runtimeCommand: 'node',
-    runtimeOutput: /^typescript workspace fixture\s*$/,
-  })
+export const test: Test = async ({
+  Command,
+  Devcontainer,
+  Editor,
+  expect,
+  Explorer,
+  FileSystem,
+  Locator,
+  Settings,
+}) => {
+  await verifyDevContainer(
+    {
+      Command,
+      Devcontainer,
+      Editor,
+      expect,
+      Explorer,
+      FileSystem,
+      Locator,
+      Settings,
+    },
+    {
+      fixture: 'typescript',
+      runtimeArgs: ['src/main.ts'],
+      runtimeCommand: 'node',
+      runtimeOutput: /^typescript workspace fixture\s*$/,
+    },
+  )
 }

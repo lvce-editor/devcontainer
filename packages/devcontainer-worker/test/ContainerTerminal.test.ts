@@ -7,11 +7,10 @@ const createSession = jest.fn(async () => ({
   directory: '/tmp/lvce-terminal-test-token',
   token: 'test-token',
 }))
-const getOptions = (uri: string, cwd = '') =>
-  ContainerTerminal.getSpawnOptions(uri, cwd, createSession)
-
 const workspaceFolder = '/host/project with spaces'
 const workspaceUri = 'devcontainers:///abc123'
+const getOptions = (cwd = '') =>
+  ContainerTerminal.getSpawnOptions(workspaceUri, cwd, createSession)
 const connect = () =>
   DevContainerState.set(workspaceFolder, {
     containerCli: '/custom/podman',
@@ -25,7 +24,7 @@ afterEach(() => DevContainerState.reset())
 
 test('launches a PTY through devcontainer exec with the configured environment and container id', async () => {
   connect()
-  const options = await getOptions(workspaceUri)
+  const options = await getOptions()
   expect(options.command).toBe(process.execPath)
   expect(options.env).toEqual({ ELECTRON_RUN_AS_NODE: '1' })
   expect(options.cwd).toBe(workspaceFolder)
@@ -55,10 +54,7 @@ test('launches a PTY through devcontainer exec with the configured environment a
 
 test('opens an Explorer directory and passes special characters as a positional argument', async () => {
   connect()
-  const options = await getOptions(
-    workspaceUri,
-    `${workspaceUri}/src/a%20b%3B%24x`,
-  )
+  const options = await getOptions(`${workspaceUri}/src/a%20b%3B%24x`)
   expect(options.args.at(-2)).toBe('/workspaces/project/src/a b;$x')
 })
 
@@ -66,7 +62,7 @@ test('preparation failures use the normal terminal error path without evaluating
   connect()
   const message = 'Docker is unavailable; $(unexpected) "quoted"'
   createSession.mockRejectedValueOnce(new Error(message))
-  const options = await getOptions(workspaceUri)
+  const options = await getOptions()
   expect(options.command).toBe(process.execPath)
   expect(options.env).toEqual({ ELECTRON_RUN_AS_NODE: '1' })
   expect(options.args.at(-1)).toBe(message)
@@ -76,14 +72,14 @@ test('preparation failures use the normal terminal error path without evaluating
 
 test('refuses a terminal in another container', async () => {
   connect()
-  await expect(
-    getOptions(workspaceUri, 'devcontainers:///def456/src'),
-  ).rejects.toThrow('different workspace')
+  await expect(getOptions('devcontainers:///def456/src')).rejects.toThrow(
+    'different workspace',
+  )
 })
 
 test('refuses host directories in a container workspace', async () => {
   connect()
-  await expect(getOptions(workspaceUri, 'file:///host')).rejects.toThrow(
+  await expect(getOptions('file:///host')).rejects.toThrow(
     'Invalid devcontainer URI',
   )
 })
@@ -94,7 +90,5 @@ test('does not launch a host shell for a stopped container', async () => {
     ...DevContainerState.get(workspaceFolder)!,
     status: 'stopped',
   })
-  await expect(getOptions(workspaceUri)).rejects.toThrow(
-    'Devcontainer is not running',
-  )
+  await expect(getOptions()).rejects.toThrow('Devcontainer is not running')
 })

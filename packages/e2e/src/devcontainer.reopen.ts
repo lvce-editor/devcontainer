@@ -1,8 +1,30 @@
 import type { Test } from '@lvce-editor/test-worker'
-import { testReopen } from '../helpers/testReopen.ts'
+import { verifyReopen } from '../helpers/testReopen.ts'
 
 export const name = 'devcontainer.reopen'
 
-export const test: Test = async (context) => {
-  await testReopen(context)
+export const test: Test = async ({
+  Command,
+  Devcontainer,
+  Editor,
+  expect,
+  Explorer,
+  FileSystem,
+  Locator,
+  Main,
+  QuickPick,
+  Settings,
+}) => {
+  await verifyReopen({
+    Command,
+    Devcontainer,
+    Editor,
+    expect,
+    Explorer,
+    FileSystem,
+    Locator,
+    Main,
+    QuickPick,
+    Settings,
+  })
 }

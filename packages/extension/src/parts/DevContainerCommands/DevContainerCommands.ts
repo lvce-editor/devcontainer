@@ -106,23 +106,21 @@ export const openWorkspace = async (): Promise<void> => {
     // Workspace refresh reads this extension's provider. Let the originating
     // command return before re-entering its RPC with filesystem requests.
     pendingWorkspaceChanges++
+    const connectWorkspace = async (): Promise<void> => {
+      try {
+        await executeCommand('Workspace.setUri', workspaceUri, '/')
+      } catch (error) {
+        const message = `Failed to open devcontainer workspace: ${String(error)}`
+        await Progress.appendLine(message)
+        void showNotification('error', message)
+        return
+      }
+      await Progress.appendLine('Connected to the devcontainer workspace.')
+    }
     setTimeout(() => {
-      void executeCommand('Workspace.setUri', workspaceUri, '/')
-        .then(
-          () => Progress.appendLine('Connected to the devcontainer workspace.'),
-          async (error: unknown) => {
-            await Progress.appendLine(
-              `Failed to open devcontainer workspace: ${String(error)}`,
-            )
-            void showNotification(
-              'error',
-              `Failed to open devcontainer workspace: ${String(error)}`,
-            )
-          },
-        )
-        .finally(() => {
-          pendingWorkspaceChanges--
-        })
+      void connectWorkspace().finally(() => {
+        pendingWorkspaceChanges--
+      })
     }, 0)
   } catch (error) {
     await Progress.appendLine(

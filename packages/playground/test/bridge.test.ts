@@ -47,7 +47,7 @@ void test(
       const frames = stdout.trim().split('\n')
       assert.equal(frames.shift(), 'LVCE_READY')
       const [first, second, third] = frames.map((frame) => {
-        const [prefix, id, code, out, error] = frame.split(' ')
+        const [prefix, id, code, out, error] = frame.split(' ', 5)
         assert.equal(prefix, 'LVCE_RESULT')
         return {
           code,

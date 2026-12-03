@@ -34,7 +34,7 @@ const boot = async () => {
         output = output.slice(newline + 1)
         if (line === 'LVCE_READY') send({ type: 'ready' })
         else if (line.startsWith('LVCE_RESULT ')) {
-          const [, id, code, stdout, stderr] = line.split(' ')
+          const [, id, code, stdout, stderr] = line.split(' ', 5)
           send({
             exitCode: Number(code),
             id: Number(id),
@@ -84,12 +84,15 @@ const boot = async () => {
     try {
       mod.FS.mkdir('/pack')
     } catch {
-      /* Generated loader may create it first. */
+      /*
+      Generated loader may create it first.
+      */
     }
     // A quiet VM may never collect enough device entropy for Linux getrandom.
     // Supply a fresh browser CSPRNG seed on every boot, never in the snapshot.
-    const seed = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) =>
-      byte.toString(16).padStart(2, '0'),
+    const seed = Array.from(
+      crypto.getRandomValues(new Uint8Array(32)),
+      (byte) => byte.toString(16).padStart(2, '0'),
     ).join('')
     mod.FS.writeFile(
       '/pack/info',

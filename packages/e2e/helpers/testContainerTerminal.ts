@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-worker'
 import { getWorkspaceUri } from './getWorkspaceUri.ts'
 import { waitForContainerWorkspace } from './waitForContainerWorkspace.ts'
 
-export const testContainerTerminal = async (
+export const verifyContainerTerminal = async (
   {
     Command,
     Devcontainer,
@@ -10,13 +10,20 @@ export const testContainerTerminal = async (
     FileSystem,
     Locator,
     QuickPick,
-    Workspace,
-  }: Parameters<Test>[0],
+  }: Pick<
+    Parameters<Test>[0],
+    | 'Command'
+    | 'Devcontainer'
+    | 'FileSystem'
+    | 'Locator'
+    | 'QuickPick'
+    | 'expect'
+  >,
   label = 'Dev Containers: Reopen in Container',
   verifyDisposal = false,
 ): Promise<void> => {
   const localUri = await getWorkspaceUri({ Command }, 'reopen')
-  await Workspace.setPath(localUri)
+  await Command.execute('Workspace.setUri', localUri)
   await FileSystem.writeFile(`${localUri}/.progress-release`, '')
   try {
     await QuickPick.open()
@@ -95,7 +102,7 @@ export const testContainerTerminal = async (
       )
     }
   } finally {
-    await Workspace.setPath(localUri)
+    await Command.execute('Workspace.setUri', localUri)
     await Devcontainer.remove()
   }
 }
