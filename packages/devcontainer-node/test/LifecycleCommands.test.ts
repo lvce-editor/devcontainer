@@ -16,6 +16,8 @@ const waitFor = async (predicate: () => boolean): Promise<void> => {
   const deadline = Date.now() + 5000
   while (!predicate()) {
     if (Date.now() > deadline) throw new Error('Lifecycle state did not settle')
+    // The lifecycle status comes from a real child process.
+    // eslint-disable-next-line unit-test/no-real-timers
     await new Promise((resolve) => setTimeout(resolve, 10))
   }
 }

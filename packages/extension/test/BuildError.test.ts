@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mock, test } from 'node:test'
 
 const calls: unknown[][] = []
+const logsOpened = Promise.withResolvers<void>()
 const stderr =
   'Original build output\n'.repeat(200) + 'ERROR: feature installation failed'
 const result = {
@@ -26,6 +27,7 @@ mock.module('@lvce-editor/api', {
     getWorkspaceUri: async () => 'file:///workspace',
     openUri: async (...args: unknown[]) => {
       calls.push(['openUri', ...args])
+      logsOpened.resolve()
     },
     showNotification: async (...args: unknown[]) => {
       calls.push(['notification', ...args])
@@ -65,7 +67,7 @@ await test('the log provider retains the complete output and is read only', asyn
   calls.length = 0
   BuildError.showLogs()
   assert.equal(calls.length, 0)
-  await new Promise((resolve) => setTimeout(resolve, 20))
+  await logsOpened.promise
   assert.deepEqual(calls, [
     ['closeUri', 'devcontainer-logs:///Dev Container.log'],
     ['openUri', 'devcontainer-logs:///Dev Container.log'],

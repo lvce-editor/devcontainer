@@ -8,6 +8,7 @@ test('streams stdout and stderr before exit and preserves split UTF-8', async ()
   const directory = await mkdtemp(join(tmpdir(), 'devcontainer-progress-'))
   const release = join(directory, 'release')
   const messages: string[] = []
+  const receivedOutput = Promise.withResolvers<void>()
   let finished = false
   const run = async () => {
     const result = await runProcess({
@@ -28,6 +29,10 @@ test('streams stdout and stderr before exit and preserves split UTF-8', async ()
       command: process.execPath,
       onOutput: (text) => {
         messages.push(text)
+        const output = messages.join('')
+        if (output.includes('building layer 1') && output.includes('✓\n')) {
+          receivedOutput.resolve()
+        }
       },
     })
     finished = true
@@ -35,13 +40,13 @@ test('streams stdout and stderr before exit and preserves split UTF-8', async ()
   }
   const pending = run()
   try {
-    for (
-      let attempt = 0;
-      attempt < 100 && !messages.join('').includes('building layer 1');
-      attempt++
-    ) {
-      await new Promise((resolve) => setTimeout(resolve, 10))
-    }
+    await Promise.race([
+      receivedOutput.promise,
+      (async () => {
+        await pending
+        throw new Error('Child exited before streaming both outputs')
+      })(),
+    ])
     expect(finished).toBe(false)
     expect(messages.join('')).toContain('✓\n')
     expect(messages.join('')).toContain('building layer 1\n')
