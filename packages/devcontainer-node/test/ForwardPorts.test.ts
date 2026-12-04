@@ -94,6 +94,8 @@ test('relays binary data after a client half-close and reuses concurrent starts'
   const record = (event: string) => {
     events.push(`${Date.now()}: ${event}`)
   }
+  // Capture diagnostics for the real TCP relay and child process.
+  // eslint-disable-next-line unit-test/no-real-timers
   const timer = setTimeout(
     () => console.error('Half-close events', events),
     4000,

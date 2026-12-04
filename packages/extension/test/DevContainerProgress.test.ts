@@ -4,6 +4,9 @@ import { mock, test } from 'node:test'
 const events: string[] = []
 const createdOutputChannels: string[] = []
 const pending = Promise.withResolvers<unknown>()
+const buildProgressRefreshed = Promise.withResolvers<void>()
+const lifecycleOutputReceived = Promise.withResolvers<void>()
+const lifecycleFailureReceived = Promise.withResolvers<void>()
 let startupResult: unknown = pending.promise
 let workspaceProgressProvider:
   { getProgressData: () => { message: string; status: string } } | undefined
@@ -20,6 +23,7 @@ mock.module('@lvce-editor/api', {
       return {
         appendLine: async (text: string) => {
           events.push(text)
+          if (text === 'server started') lifecycleOutputReceived.resolve()
         },
         replace: async (text: string) => {
           events.push(text)
@@ -36,10 +40,17 @@ mock.module('@lvce-editor/api', {
       getProgressData: () => { message: string; status: string }
     }) => {
       workspaceProgressProvider = provider
-      return { dispose: async () => {}, refresh: async () => {} }
+      return {
+        dispose: async () => {},
+        refresh: async () => {
+          if (provider.getProgressData().message === 'Building layer 1')
+            buildProgressRefreshed.resolve()
+        },
+      }
     },
     showNotification: async (_type: string, message: string) => {
       events.push(message)
+      if (message === 'postStart failed') lifecycleFailureReceived.resolve()
     },
   },
 })
@@ -68,7 +79,7 @@ await test('reopen opens output and displays logs before the build finishes', as
   Progress.registerWorkspaceProgress()
   const operation = openWorkspace()
   try {
-    await new Promise((resolve) => setTimeout(resolve, 600))
+    await buildProgressRefreshed.promise
     assert.ok(
       events.includes('output opened'),
       'Output must open while startup is pending',
@@ -107,14 +118,14 @@ await test('deferred lifecycle output and failures remain visible after startup 
     running: true,
   }
   await run('DevContainer.openWorkspace', 'file:///workspace', 'docker')
-  await new Promise((resolve) => setTimeout(resolve, 30))
+  await lifecycleOutputReceived.promise
   assert.ok(events.includes('server started'))
   lifecycle = {
     errorMessage: 'postStart failed',
     output: 'server started\nexit 7',
     running: false,
   }
-  await new Promise((resolve) => setTimeout(resolve, 300))
+  await lifecycleFailureReceived.promise
   assert.ok(events.includes('postStart failed'))
   assert.ok(events.some((text) => text.includes('exit 7')))
   await run('DevContainer.openWorkspace', 'file:///workspace', 'docker')
