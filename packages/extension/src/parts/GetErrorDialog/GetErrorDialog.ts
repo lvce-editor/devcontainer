@@ -4,6 +4,21 @@ export interface DevContainerError {
   missingExecutable?: string
 }
 
+// Put the summary on its own line, followed by one line per detail. Docker
+// joins several diagnostics with "; ", so those become separate lines too.
+const formatMessage = (message: string): string => {
+  const [summary, ...details] = message
+    .replace(/^(?:Error:\s*)+/, '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+  if (details.length === 0) {
+    return summary || ''
+  }
+  const detailLines = details.flatMap((line) => line.split(/(?<=;)\s+/))
+  return [summary, '', ...detailLines].join('\n')
+}
+
 export const getErrorDialog = (error: DevContainerError) => {
   if (error.missingExecutable) {
     const executableName = error.missingExecutable
@@ -29,7 +44,7 @@ export const getErrorDialog = (error: DevContainerError) => {
     }
   }
   const message =
-    error.errorMessage?.replace(/^(?:Error:\s*)+/, '') ||
+    formatMessage(error.errorMessage || '') ||
     'Could not open the workspace in a container.'
   return {
     errorCode: error.errorCode,
