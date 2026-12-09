@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { access, readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 
 const manifest = JSON.parse(
@@ -14,4 +14,9 @@ await test('Dev Containers output channel activates when Output is opened', () =
     ),
     [{ id: 'dev-containers', label: 'Dev Containers' }],
   )
+})
+
+await test('Dev Containers declares an icon that exists in the extension', async () => {
+  assert.equal(manifest.icon, 'media/devcontainer.svg')
+  await access(new URL(`../${manifest.icon}`, import.meta.url))
 })
