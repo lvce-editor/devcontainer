@@ -110,6 +110,11 @@ await cp(
   join(root, 'packages', 'extension', 'extension.json'),
   join(dist, 'extension.json'),
 )
+await cp(
+  join(root, 'packages', 'extension', 'media'),
+  join(dist, 'media'),
+  { recursive: true },
+)
 
 await cp(join(root, 'bin'), join(root, '.tmp', 'dist', 'bin'), {
   recursive: true,

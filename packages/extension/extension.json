@@ -2,6 +2,7 @@
   "id": "builtin.devcontainer",
   "name": "Dev Containers",
   "description": "Dev container lifecycle support",
+  "icon": "media/devcontainer.svg",
   "browser": "dist/devcontainerMain.js",
   "isolated": true,
   "preserveRuntimeOnWorkspaceChange": true,
