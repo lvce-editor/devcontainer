@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, test } from '@jest/globals'
+import { afterAll, beforeAll, describe, expect, test } from '@jest/globals'
 import { execFile } from 'node:child_process'
 import { statSync } from 'node:fs'
 import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -8,6 +8,9 @@ import { promisify } from 'node:util'
 import * as AppleContainer from '../src/parts/AppleContainer/AppleContainer.ts'
 
 const execFileAsync = promisify(execFile)
+
+// Apple container runs on macOS: these tests use POSIX paths and shell scripts.
+const describePosix = process.platform === 'win32' ? describe.skip : describe
 
 let directory = ''
 let fakeContainer = ''
@@ -118,19 +121,6 @@ test('getUnsupportedConfigurationError rejects Docker Compose for Apple containe
   ).toBeUndefined()
 })
 
-test('getWrapperMainPath finds the source or the bundled entry', () => {
-  expect(
-    AppleContainer.getWrapperMainPath(
-      'file:///repo/packages/devcontainer-node/src/parts/AppleContainer/AppleContainer.ts',
-    ),
-  ).toBe('/repo/packages/devcontainer-node/src/containerWrapperMain.ts')
-  expect(
-    AppleContainer.getWrapperMainPath(
-      'file:///extension/dist/devcontainerProcess.js',
-    ),
-  ).toBe('/extension/dist/containerWrapperMain.js')
-})
-
 test('getWrapperScript quotes its paths for the shell', () => {
   expect(
     AppleContainer.getWrapperScript(
@@ -146,36 +136,51 @@ exec '/Applications/Lvce'\\''s Editor/node' '/app/containerWrapperMain.js' "$@"
 `)
 })
 
-test('resolveContainerCli runs Docker commands with Apple container through the wrapper', async () => {
-  const wrapper = AppleContainer.resolveContainerCli(fakeContainer, 'darwin')
-  expect(wrapper).not.toBe(fakeContainer)
-  expect(AppleContainer.resolveContainerCli(fakeContainer, 'darwin')).toBe(
-    wrapper,
-  )
-  expect(statSync(wrapper).mode & 0o111).not.toBe(0)
-  expect(await readFile(wrapper, 'utf8')).toContain(fakeContainer)
+describePosix('on POSIX hosts', () => {
+  test('getWrapperMainPath finds the source or the bundled entry', () => {
+    expect(
+      AppleContainer.getWrapperMainPath(
+        'file:///repo/packages/devcontainer-node/src/parts/AppleContainer/AppleContainer.ts',
+      ),
+    ).toBe('/repo/packages/devcontainer-node/src/containerWrapperMain.ts')
+    expect(
+      AppleContainer.getWrapperMainPath(
+        'file:///extension/dist/devcontainerProcess.js',
+      ),
+    ).toBe('/extension/dist/containerWrapperMain.js')
+  })
 
-  const run = async (...args: string[]) => {
-    const { stdout } = await execFileAsync(wrapper, args)
-    return stdout
-  }
-  expect(await run('-v')).toBe(
-    'Lvce Editor Container Wrapper version 0.1.0, Apple container version 1.7.1\n',
-  )
-  expect(
-    await run(
-      'ps',
-      '-q',
-      '-a',
-      '--filter',
-      'label=devcontainer.local_folder=/Users/me/project',
-    ),
-  ).toBe('project\n')
-  expect(
-    await run('inspect', '--format', '{{.State.Running}}', 'project'),
-  ).toBe('true\n')
-  expect(
-    await run('exec', '-i', '--user', 'node', 'project', 'sh', '-c', 'true'),
-  ).toBe('exec --interactive --user node project sh -c true\n')
-  expect(await run('stop', 'project')).toBe('project\n')
+  test('resolveContainerCli runs Docker commands with Apple container through the wrapper', async () => {
+    const wrapper = AppleContainer.resolveContainerCli(fakeContainer, 'darwin')
+    expect(wrapper).not.toBe(fakeContainer)
+    expect(AppleContainer.resolveContainerCli(fakeContainer, 'darwin')).toBe(
+      wrapper,
+    )
+    expect(statSync(wrapper).mode & 0o111).not.toBe(0)
+    expect(await readFile(wrapper, 'utf8')).toContain(fakeContainer)
+
+    const run = async (...args: string[]) => {
+      const { stdout } = await execFileAsync(wrapper, args)
+      return stdout
+    }
+    expect(await run('-v')).toBe(
+      'Lvce Editor Container Wrapper version 0.1.0, Apple container version 1.7.1\n',
+    )
+    expect(
+      await run(
+        'ps',
+        '-q',
+        '-a',
+        '--filter',
+        'label=devcontainer.local_folder=/Users/me/project',
+      ),
+    ).toBe('project\n')
+    expect(
+      await run('inspect', '--format', '{{.State.Running}}', 'project'),
+    ).toBe('true\n')
+    expect(
+      await run('exec', '-i', '--user', 'node', 'project', 'sh', '-c', 'true'),
+    ).toBe('exec --interactive --user node project sh -c true\n')
+    expect(await run('stop', 'project')).toBe('project\n')
+  })
 })
