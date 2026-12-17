@@ -31,7 +31,7 @@ export const verifyDevContainer = async (
   await Command.execute('FileSystem.copy', sourceUri, workspaceUri)
   const fixtureContent = `${fixture} workspace fixture\n`
   await FileSystem.shouldHaveFile(`${workspaceUri}/src/message.txt`, fixtureContent)
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', workspaceUri)
   const sourceFolder = Locator('.Explorer .TreeItem[aria-label="src"]')
   await expect(sourceFolder).toBeVisible()
@@ -73,7 +73,7 @@ export const verifyDevContainer = async (
     await Devcontainer.shouldFailToExec('cat', ['src/message.txt'], 'DEVCONTAINER_NOT_RUNNING')
   } finally {
     try {
-      // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+      // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
       await Command.execute('Workspace.setUri', workspaceUri)
       await Devcontainer.remove()
     } finally {

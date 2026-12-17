@@ -5,7 +5,7 @@ export const name = 'devcontainer.reopen-progress-failure'
 
 export const test: Test = async ({ Command, Devcontainer, expect, Locator, QuickPick }) => {
   const localUri = await getWorkspaceUri({ Command }, 'javascript-node-24')
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', localUri)
   await Devcontainer.setDockerPath(`${new URL(localUri).pathname}/missing-container-cli`)
   try {

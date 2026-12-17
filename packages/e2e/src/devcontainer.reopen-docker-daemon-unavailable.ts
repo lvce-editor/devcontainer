@@ -5,7 +5,7 @@ export const name = 'devcontainer.reopen-docker-daemon-unavailable'
 
 export const test: Test = async ({ Command, Devcontainer, expect, Locator }) => {
   const localUri = await getWorkspaceUri({ Command }, 'docker-daemon-unavailable')
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', localUri)
   await Devcontainer.setDockerPath(`${new URL(localUri).pathname}/docker`)
   try {
