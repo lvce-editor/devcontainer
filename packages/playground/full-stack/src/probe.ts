@@ -13,8 +13,7 @@ const report = (result: any) => {
   if (result.stdout) console.log(`stdout:\n${result.stdout}`)
   if (result.stderr) console.log(`stderr:\n${result.stderr}`)
 }
-let rpc:
-  Awaited<ReturnType<typeof NodeForkedProcessRpcParent.create>> | undefined
+let rpc: Awaited<ReturnType<typeof NodeForkedProcessRpcParent.create>> | undefined
 let lifecycle: ReturnType<typeof createDevContainer> | undefined
 const workspaceFolder = '/workspace'
 const docker = (args: string[]) => promisify(execFile)('docker', args)
@@ -27,8 +26,7 @@ try {
     path: fileURLToPath(new URL('devcontainer-node.mjs', import.meta.url)),
   })
   const state = new Map<string, any>()
-  const invoke = (method: string) => (options: any) =>
-    rpc!.invoke(`DevContainerNode.${method}`, options)
+  const invoke = (method: string) => (options: any) => rpc!.invoke(`DevContainerNode.${method}`, options)
   lifecycle = createDevContainer({
     DevContainerConfig,
     DevContainerNodeClient: {
@@ -71,10 +69,7 @@ try {
   assert.match(started.json.containerId, /^[a-f0-9]{64}$/)
   const running = await lifecycle.getState({ workspaceFolder })
   assert.equal(running.status, 'running')
-  assert.equal(
-    await readFile('/workspace/initialized.txt', 'utf8'),
-    'initialized',
-  )
+  assert.equal(await readFile('/workspace/initialized.txt', 'utf8'), 'initialized')
   phase('Running shell commands through Node RPC and the real CLI exec command')
   const execute = (command: string) =>
     lifecycle!.exec({
@@ -82,15 +77,10 @@ try {
       command: 'sh',
       workspaceFolder,
     }) as Promise<any>
-  const output = await execute(
-    'pwd; sh hello.sh; cat created.txt; printf " separate stderr" >&2; exit 7',
-  )
+  const output = await execute('pwd; sh hello.sh; cat created.txt; printf " separate stderr" >&2; exit 7')
   report(output)
   assert.equal(output.exitCode, 7)
-  assert.equal(
-    output.stdout,
-    '/workspaces/playground\nHello from a real devcontainer!\ncreated',
-  )
+  assert.equal(output.stdout, '/workspaces/playground\nHello from a real devcontainer!\ncreated')
   assert.ok(output.stderr.includes('separate stderr'))
   phase('Checking that files persist across separate CLI processes')
   const written = await execute('printf persisted > test.txt')
@@ -99,11 +89,7 @@ try {
   assert.equal(read.stdout, 'persisted')
   phase('Stopping and removing the real Docker container')
   assert.equal(((await lifecycle.stop({ workspaceFolder })) as any).ok, true)
-  const inspected = await docker([
-    'inspect',
-    '--format={{.State.Running}}',
-    started.json.containerId,
-  ])
+  const inspected = await docker(['inspect', '--format={{.State.Running}}', started.json.containerId])
   assert.equal(inspected.stdout.trim(), 'false')
   assert.equal(((await lifecycle.remove({ workspaceFolder })) as any).ok, true)
   const stopped = await lifecycle.getState({ workspaceFolder })

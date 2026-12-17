@@ -8,8 +8,7 @@ const buildProgressRefreshed = Promise.withResolvers<void>()
 const lifecycleOutputReceived = Promise.withResolvers<void>()
 const lifecycleFailureReceived = Promise.withResolvers<void>()
 let startupResult: unknown = pending.promise
-let workspaceProgressProvider:
-  { getProgressData: () => { message: string; status: string } } | undefined
+let workspaceProgressProvider: { getProgressData: () => { message: string; status: string } } | undefined
 let lifecycle = {
   errorMessage: undefined as string | undefined,
   output: '',
@@ -36,15 +35,12 @@ mock.module('@lvce-editor/api', {
       events.push('output opened')
     },
     openUri: async () => {},
-    registerWorkspaceProgressProvider: (provider: {
-      getProgressData: () => { message: string; status: string }
-    }) => {
+    registerWorkspaceProgressProvider: (provider: { getProgressData: () => { message: string; status: string } }) => {
       workspaceProgressProvider = provider
       return {
         dispose: async () => {},
         refresh: async () => {
-          if (provider.getProgressData().message === 'Building layer 1')
-            buildProgressRefreshed.resolve()
+          if (provider.getProgressData().message === 'Building layer 1') buildProgressRefreshed.resolve()
         },
       }
     },
@@ -67,8 +63,7 @@ mock.module('../src/parts/Rpc/Rpc.ts', {
     },
   },
 })
-const { openWorkspace } =
-  await import('../src/parts/DevContainerCommands/DevContainerCommands.ts')
+const { openWorkspace } = await import('../src/parts/DevContainerCommands/DevContainerCommands.ts')
 const Progress = await import('../src/parts/Progress/Progress.ts')
 
 await test('registers the output channel as soon as the extension activates', () => {
@@ -80,10 +75,7 @@ await test('reopen opens output and displays logs before the build finishes', as
   const operation = openWorkspace()
   try {
     await buildProgressRefreshed.promise
-    assert.ok(
-      events.includes('output opened'),
-      'Output must open while startup is pending',
-    )
+    assert.ok(events.includes('output opened'), 'Output must open while startup is pending')
     assert.ok(events.indexOf('output opened') < events.indexOf('build started'))
     assert.ok(
       events.some((text) => text.includes('Building layer 1')),
@@ -96,11 +88,7 @@ await test('reopen opens output and displays logs before the build finishes', as
   } finally {
     pending.resolve({ errorMessage: 'build failed', ok: false })
     await operation
-    assert.ok(
-      events.some((text) =>
-        text.includes('Failed to open devcontainer workspace: build failed'),
-      ),
-    )
+    assert.ok(events.some((text) => text.includes('Failed to open devcontainer workspace: build failed')))
     assert.deepEqual(workspaceProgressProvider?.getProgressData(), {
       message: '',
       status: 'idle',

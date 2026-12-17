@@ -3,16 +3,7 @@ import { verifyDevContainer } from '../helpers/testDevContainer.ts'
 
 export const name = 'devcontainer.node-dockerfile-build-arg'
 
-export const test: Test = async ({
-  Command,
-  Devcontainer,
-  Editor,
-  expect,
-  Explorer,
-  FileSystem,
-  Locator,
-  Settings,
-}) => {
+export const test: Test = async ({ Command, Devcontainer, Editor, expect, Explorer, FileSystem, Locator, Settings }) => {
   await verifyDevContainer(
     {
       Command,

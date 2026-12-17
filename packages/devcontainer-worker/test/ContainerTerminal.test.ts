@@ -9,8 +9,7 @@ const createSession = jest.fn(async () => ({
 }))
 const workspaceFolder = '/host/project with spaces'
 const workspaceUri = 'devcontainers:///abc123'
-const getOptions = (cwd = '') =>
-  ContainerTerminal.getSpawnOptions(workspaceUri, cwd, createSession)
+const getOptions = (cwd = '') => ContainerTerminal.getSpawnOptions(workspaceUri, cwd, createSession)
 const connect = () =>
   DevContainerState.set(workspaceFolder, {
     containerCli: '/custom/podman',
@@ -72,16 +71,12 @@ test('preparation failures use the normal terminal error path without evaluating
 
 test('refuses a terminal in another container', async () => {
   connect()
-  await expect(getOptions('devcontainers:///def456/src')).rejects.toThrow(
-    'different workspace',
-  )
+  await expect(getOptions('devcontainers:///def456/src')).rejects.toThrow('different workspace')
 })
 
 test('refuses host directories in a container workspace', async () => {
   connect()
-  await expect(getOptions('file:///host')).rejects.toThrow(
-    'Invalid devcontainer URI',
-  )
+  await expect(getOptions('file:///host')).rejects.toThrow('Invalid devcontainer URI')
 })
 
 test('does not launch a host shell for a stopped container', async () => {

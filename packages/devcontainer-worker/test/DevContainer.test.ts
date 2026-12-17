@@ -49,15 +49,8 @@ test('up - missing config', async () => {
 test('SSH lifecycle requests never use a matching local workspace', async () => {
   const localPath = await createWorkspace()
   const workspaceFolder = `remote-ssh://example.com${localPath}`
-  for (const operation of [
-    DevContainer.detect,
-    DevContainer.readConfiguration,
-    DevContainer.up,
-    DevContainer.openWorkspace,
-  ]) {
-    await expect(operation({ workspaceFolder })).rejects.toThrow(
-      'Reopening an SSH workspace in a devcontainer is not supported yet',
-    )
+  for (const operation of [DevContainer.detect, DevContainer.readConfiguration, DevContainer.up, DevContainer.openWorkspace]) {
+    await expect(operation({ workspaceFolder })).rejects.toThrow('Reopening an SSH workspace in a devcontainer is not supported yet')
   }
   expect(DevContainerState.get(localPath)).toBeUndefined()
   expect(DevContainerState.get(workspaceFolder)).toBeUndefined()
@@ -173,14 +166,10 @@ test('up - accepts a file workspace uri', async () => {
     dockerStopContainer: async () => ({ ok: true }),
   })
 
-  expect(
-    await DevContainer.up({ workspaceFolder: workspaceUri }),
-  ).toMatchObject({
+  expect(await DevContainer.up({ workspaceFolder: workspaceUri })).toMatchObject({
     ok: true,
   })
-  expect(
-    await DevContainer.getState({ workspaceFolder: workspaceUri }),
-  ).toMatchObject({
+  expect(await DevContainer.getState({ workspaceFolder: workspaceUri })).toMatchObject({
     containerId: 'container-1',
     status: 'running',
   })
@@ -245,19 +234,14 @@ test('openWorkspace builds, checks the remote folder, and resolves lifecycle com
       ok: containerId === 'abc123',
     }),
   })
-  const [first, second] = await Promise.all([
-    DevContainer.openWorkspace({ workspaceFolder }),
-    DevContainer.openWorkspace({ workspaceFolder }),
-  ])
+  const [first, second] = await Promise.all([DevContainer.openWorkspace({ workspaceFolder }), DevContainer.openWorkspace({ workspaceFolder })])
   expect(first).toEqual({
     ok: true,
     workspaceUri: ContainerUri.create(workspaceFolder),
   })
   expect(second).toEqual(first)
   expect(operations).toEqual(['build', 'connect'])
-  expect(
-    await DevContainer.stop({ workspaceFolder: 'devcontainers:///abc123' }),
-  ).toEqual({ ok: true })
+  expect(await DevContainer.stop({ workspaceFolder: 'devcontainers:///abc123' })).toEqual({ ok: true })
 })
 
 test('openWorkspace does not connect after a failed build', async () => {
@@ -293,9 +277,7 @@ test('openWorkspace rejects an inaccessible remote workspace', async () => {
     dockerRemoveContainer: async () => ({ ok: true }),
     dockerStopContainer: async () => ({ ok: true }),
   })
-  await expect(DevContainer.openWorkspace({ workspaceFolder })).rejects.toThrow(
-    'workspace missing',
-  )
+  await expect(DevContainer.openWorkspace({ workspaceFolder })).rejects.toThrow('workspace missing')
 })
 
 test('forwarding failures retain the container id for cleanup', async () => {

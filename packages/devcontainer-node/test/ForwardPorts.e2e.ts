@@ -1,9 +1,6 @@
 import type { Rpc } from '@lvce-editor/rpc'
 import type { Duplex } from 'node:stream'
-import {
-  NodeForkedProcessRpcParent,
-  WebSocketRpcParent,
-} from '@lvce-editor/rpc'
+import { NodeForkedProcessRpcParent, WebSocketRpcParent } from '@lvce-editor/rpc'
 import assert from 'node:assert/strict'
 import { cp, mkdtemp, rm } from 'node:fs/promises'
 import { createServer } from 'node:http'
@@ -15,9 +12,7 @@ import { fileURLToPath } from 'node:url'
 import { dockerRemoveContainer } from '../src/parts/DevContainerCli/DevContainerCli.ts'
 
 const connectProcess = async (directory: string) => {
-  const path = fileURLToPath(
-    new URL('../../../.tmp/dist/dist/devcontainerProcess.js', import.meta.url),
-  )
+  const path = fileURLToPath(new URL('../../../.tmp/dist/dist/devcontainerProcess.js', import.meta.url))
   const control = await NodeForkedProcessRpcParent.create({
     commandMap: {},
     env: {
@@ -87,10 +82,7 @@ const shouldRespond = (): Promise<void> =>
       signal: AbortSignal.timeout(2000),
     })
     assert.equal(response.status, 200)
-    assert.equal(
-      await response.text(),
-      'devcontainer forwardPorts acceptance\n',
-    )
+    assert.equal(await response.text(), 'devcontainer forwardPorts acceptance\n')
   })
 
 const shouldReleasePort = (): Promise<void> =>
@@ -111,26 +103,17 @@ for (const fixture of ['forward-ports', 'forward-ports-python']) {
     `${fixture}: forwardPorts exposes container localhost and cleans up across reopen, stop, remove and disconnect`,
     { timeout: 180_000 },
     async () => {
-      const directory = await mkdtemp(
-        join(tmpdir(), 'devcontainer-forward-ports-'),
-      )
+      const directory = await mkdtemp(join(tmpdir(), 'devcontainer-forward-ports-'))
       const workspaceFolder = join(directory, 'workspace')
       let connection: Awaited<ReturnType<typeof connectProcess>> | undefined
       let containerId: string | undefined
       try {
-        await cp(
-          new URL(`../../e2e/fixtures/${fixture}/`, import.meta.url),
-          workspaceFolder,
-          { recursive: true },
-        )
+        await cp(new URL(`../../e2e/fixtures/${fixture}/`, import.meta.url), workspaceFolder, { recursive: true })
         await shouldReleasePort()
         connection = await connectProcess(directory)
-        const opened = await connection.rpc.invoke(
-          'DevContainer.openWorkspace',
-          {
-            workspaceFolder,
-          },
-        )
+        const opened = await connection.rpc.invoke('DevContainer.openWorkspace', {
+          workspaceFolder,
+        })
         assert.equal(opened.ok, true, JSON.stringify(opened))
         const state = await connection.rpc.invoke('DevContainer.getState', {
           workspaceFolder,
@@ -138,10 +121,7 @@ for (const fixture of ['forward-ports', 'forward-ports-python']) {
         ;({ containerId } = state)
         assert.deepEqual(state.forwardPorts, [3000])
         await shouldRespond()
-        const reopened = await connection.rpc.invoke(
-          'DevContainer.openWorkspace',
-          { workspaceFolder: opened.workspaceUri },
-        )
+        const reopened = await connection.rpc.invoke('DevContainer.openWorkspace', { workspaceFolder: opened.workspaceUri })
         assert.equal(reopened.ok, true, JSON.stringify(reopened))
         await shouldRespond()
 
@@ -159,15 +139,9 @@ for (const fixture of ['forward-ports', 'forward-ports-python']) {
         })
         assert.equal(stopped.ok, true, JSON.stringify(stopped))
         await shouldReleasePort()
-        const restarted = await connection.rpc.invoke(
-          'DevContainer.openWorkspace',
-          { workspaceFolder },
-        )
+        const restarted = await connection.rpc.invoke('DevContainer.openWorkspace', { workspaceFolder })
         assert.equal(restarted.ok, true, JSON.stringify(restarted))
-        const restartedState = await connection.rpc.invoke(
-          'DevContainer.getState',
-          { workspaceFolder },
-        )
+        const restartedState = await connection.rpc.invoke('DevContainer.getState', { workspaceFolder })
         ;({ containerId } = restartedState)
         await shouldRespond()
         const removed = await connection.rpc.invoke('DevContainer.remove', {
@@ -193,10 +167,7 @@ for (const fixture of ['forward-ports', 'forward-ports-python']) {
               remoteWorkspaceFolder: state.remoteWorkspaceFolder,
             })
           } catch (diagnosticError) {
-            console.error(
-              'Could not read forwarding fixture diagnostics',
-              diagnosticError,
-            )
+            console.error('Could not read forwarding fixture diagnostics', diagnosticError)
           }
         }
         throw error
@@ -204,20 +175,14 @@ for (const fixture of ['forward-ports', 'forward-ports-python']) {
         try {
           if (connection) {
             // Cleanup also works when startup reports a forwarding error.
-            const { containerId: currentId } = await connection.rpc.invoke(
-              'DevContainer.getState',
-              {
-                workspaceFolder,
-              },
-            )
+            const { containerId: currentId } = await connection.rpc.invoke('DevContainer.getState', {
+              workspaceFolder,
+            })
             containerId = currentId ?? containerId
           }
           if (containerId) {
             const removed = await dockerRemoveContainer({ containerId })
-            assert.ok(
-              removed.ok || removed.stderr?.includes('No such container'),
-              JSON.stringify(removed),
-            )
+            assert.ok(removed.ok || removed.stderr?.includes('No such container'), JSON.stringify(removed))
           }
         } finally {
           await connection?.dispose()

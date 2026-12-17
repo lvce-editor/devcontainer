@@ -25,37 +25,22 @@ interface Forwarding {
 }
 interface Host {
   runProcess: typeof RunProcess.runProcess
-  spawn: (
-    command: string,
-    args: readonly string[],
-  ) => ChildProcessWithoutNullStreams
+  spawn: (command: string, args: readonly string[]) => ChildProcessWithoutNullStreams
 }
 
 const parsePorts = (value: unknown): Port[] => {
   if (value === undefined) return []
-  if (!Array.isArray(value))
-    throw new TypeError('forwardPorts must be an array')
+  if (!Array.isArray(value)) throw new TypeError('forwardPorts must be an array')
   const ports = new Map<number, Port>()
   for (const entry of value) {
-    const match =
-      typeof entry === 'string'
-        ? /^([a-zA-Z0-9_.-]+):(\d+)$/.exec(entry)
-        : undefined
+    const match = typeof entry === 'string' ? /^([a-zA-Z0-9_.-]+):(\d+)$/.exec(entry) : undefined
     const host = match ? match[1] : '127.0.0.1'
     const port = match ? Number(match[2]) : entry
-    if (
-      typeof port !== 'number' ||
-      !Number.isSafeInteger(port) ||
-      port < 1 ||
-      port > 65_535
-    ) {
+    if (typeof port !== 'number' || !Number.isSafeInteger(port) || port < 1 || port > 65_535) {
       throw new TypeError(`Invalid forwardPorts entry: ${String(entry)}`)
     }
     const existing = ports.get(port)
-    if (existing && existing.host !== host)
-      throw new Error(
-        `forwardPorts declares multiple destinations for host port ${port}`,
-      )
+    if (existing && existing.host !== host) throw new Error(`forwardPorts declares multiple destinations for host port ${port}`)
     ports.set(port, { host, port })
   }
   return ports.values().toArray()
@@ -74,15 +59,9 @@ const close = async (value: Forwarding): Promise<void> => {
   )
 }
 
-const relayArguments = (
-  executable: string,
-  host: string,
-  port: number,
-): string[] => {
-  if (executable.endsWith('socat'))
-    return [executable, '-', `TCP:${host}:${port}`]
-  if (executable.endsWith('python3'))
-    return [executable, '-c', pythonRelay, host, String(port)]
+const relayArguments = (executable: string, host: string, port: number): string[] => {
+  if (executable.endsWith('socat')) return [executable, '-', `TCP:${host}:${port}`]
+  if (executable.endsWith('python3')) return [executable, '-c', pythonRelay, host, String(port)]
   return [executable, '-e', nodeRelay, host, String(port)]
 }
 
@@ -141,13 +120,7 @@ export const createForwardPorts = (dependencies: Host) => {
     if (current) await close(current)
   }
 
-  const start = async ({
-    containerCli = 'docker',
-    containerId,
-    forwardPorts,
-    remoteUser,
-    workspaceFolder,
-  }: Options): Promise<void> => {
+  const start = async ({ containerCli = 'docker', containerId, forwardPorts, remoteUser, workspaceFolder }: Options): Promise<void> => {
     const ports = parsePorts(forwardPorts)
     const key = JSON.stringify({ containerCli, ports, remoteUser })
     if (workspaceFolder) {
@@ -158,12 +131,7 @@ export const createForwardPorts = (dependencies: Host) => {
     await stop(containerId)
     if (ports.length === 0) return
     const command = AppleContainer.resolveContainerCli(containerCli)
-    const execArgs = [
-      'exec',
-      '-i',
-      ...(remoteUser ? ['--user', remoteUser] : []),
-      containerId,
-    ]
+    const execArgs = ['exec', '-i', ...(remoteUser ? ['--user', remoteUser] : []), containerId]
     const result = await dependencies.runProcess({
       args: [...execArgs, 'sh', '-c', probe],
       command,
@@ -183,14 +151,7 @@ export const createForwardPorts = (dependencies: Host) => {
     }
     try {
       for (const { host, port } of ports) {
-        const server = createListener(
-          dependencies,
-          value,
-          command,
-          execArgs,
-          relayArguments(executable, host, port),
-          port,
-        )
+        const server = createListener(dependencies, value, command, execArgs, relayArguments(executable, host, port), port)
         value.servers.push(server)
         await new Promise<void>((resolve, reject) => {
           const failed = (error: Error) =>
@@ -205,9 +166,7 @@ export const createForwardPorts = (dependencies: Host) => {
             resolve()
           })
         })
-        server.on('error', (error) =>
-          console.error(`Devcontainer port ${port}: ${error.message}`),
-        )
+        server.on('error', (error) => console.error(`Devcontainer port ${port}: ${error.message}`))
       }
       forwarding.set(containerId, value)
       if (workspaceFolder) workspaces.set(workspaceFolder, containerId)
@@ -218,10 +177,7 @@ export const createForwardPorts = (dependencies: Host) => {
   }
 
   // Serialize start/stop for each container, including concurrent restoration.
-  const enqueue = (
-    containerId: string,
-    operation: () => Promise<void>,
-  ): Promise<void> => {
+  const enqueue = (containerId: string, operation: () => Promise<void>): Promise<void> => {
     const previous = pending.get(containerId) ?? Promise.resolve()
     const current = (async () => {
       try {
@@ -240,10 +196,8 @@ export const createForwardPorts = (dependencies: Host) => {
     return current
   }
 
-  const ensure = (options: Options): Promise<void> =>
-    enqueue(options.containerId, () => start(options))
-  const remove = (containerId: string): Promise<void> =>
-    enqueue(containerId, () => stop(containerId))
+  const ensure = (options: Options): Promise<void> => enqueue(options.containerId, () => start(options))
+  const remove = (containerId: string): Promise<void> => enqueue(containerId, () => stop(containerId))
 
   const dispose = (): void => {
     for (const value of forwarding.values()) {

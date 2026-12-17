@@ -15,17 +15,13 @@ export const commandMap = {
   [DevContainerCommandType.DevContainerExec]: DevContainer.exec,
   [DevContainerCommandType.DevContainerFileSystem]: ContainerFileSystem.invoke,
   [DevContainerCommandType.DevContainerGetState]: DevContainer.getState,
-  [DevContainerCommandType.DevContainerOpenWorkspace]:
-    DevContainer.openWorkspace,
-  [DevContainerCommandType.DevContainerReadConfiguration]:
-    DevContainer.readConfiguration,
+  [DevContainerCommandType.DevContainerOpenWorkspace]: DevContainer.openWorkspace,
+  [DevContainerCommandType.DevContainerReadConfiguration]: DevContainer.readConfiguration,
   [DevContainerCommandType.DevContainerRemove]: DevContainer.remove,
   [DevContainerCommandType.DevContainerSetDockerPath]: setDockerPath,
   [DevContainerCommandType.DevContainerStop]: DevContainer.stop,
   [DevContainerCommandType.DevContainerUp]: DevContainer.up,
-  [DevContainerCommandType.HandleElectronMessagePort]:
-    HandleElectronMessagePort.handleElectronMessagePort,
-  [DevContainerCommandType.HandleNodeMessagePort]:
-    HandleNodeMessagePort.handleNodeMessagePort,
+  [DevContainerCommandType.HandleElectronMessagePort]: HandleElectronMessagePort.handleElectronMessagePort,
+  [DevContainerCommandType.HandleNodeMessagePort]: HandleNodeMessagePort.handleNodeMessagePort,
   [DevContainerCommandType.HandleWebSocket]: HandleWebSocket.handleWebSocket,
 }

@@ -3,18 +3,11 @@ import { getWorkspaceUri } from '../helpers/getWorkspaceUri.ts'
 
 export const name = 'devcontainer.reopen-docker-not-installed'
 
-export const test: Test = async ({
-  Command,
-  Devcontainer,
-  expect,
-  Locator,
-  QuickPick,
-}) => {
+export const test: Test = async ({ Command, Devcontainer, expect, Locator, QuickPick }) => {
   const localUri = await getWorkspaceUri({ Command }, 'javascript-node-24')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', localUri)
-  await Devcontainer.setDockerPath(
-    `${new URL(localUri).pathname}/missing/docker`,
-  )
+  await Devcontainer.setDockerPath(`${new URL(localUri).pathname}/missing/docker`)
   try {
     const label = 'Dev Containers: Reopen in Container'
     await QuickPick.open()
@@ -29,9 +22,7 @@ export const test: Test = async ({
     await expect(heading).toHaveText('Error: Docker executable not found')
     const errorCode = Locator('.DialogErrorCode')
     await expect(errorCode).toContainText('E_DOCKER_NOT_INSTALLED')
-    await expect(errorMessage).toContainText(
-      'Install Docker or check its configured path',
-    )
+    await expect(errorMessage).toContainText('Install Docker or check its configured path')
     const installButton = Locator('.DialogButtonsRow button[name="Action"]')
     await expect(installButton).toHaveText('Install Docker')
     const notification = Locator('.NotificationMessage')

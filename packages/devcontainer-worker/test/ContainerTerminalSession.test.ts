@@ -4,11 +4,7 @@ import * as Session from '../src/parts/ContainerTerminalSession/ContainerTermina
 test('disposal retains its owned container and user and is idempotent', async () => {
   const execute = jest.fn(async (_session: unknown, _script: string) => {})
   const manager = Session.createSessionManager(execute)
-  const first = await manager.create(
-    'first-container',
-    '/custom/podman',
-    'node',
-  )
+  const first = await manager.create('first-container', '/custom/podman', 'node')
   const other = await manager.create('other-container', 'docker')
   execute.mockClear()
   await manager.dispose(first.token)

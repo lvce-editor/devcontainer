@@ -1,7 +1,5 @@
-export const HandleElectronMessagePort =
-  'HandleElectronMessagePort.handleElectronMessagePort'
-export const HandleNodeMessagePort =
-  'HandleNodeMessagePort.handleNodeMessagePort'
+export const HandleElectronMessagePort = 'HandleElectronMessagePort.handleElectronMessagePort'
+export const HandleNodeMessagePort = 'HandleNodeMessagePort.handleNodeMessagePort'
 export const HandleWebSocket = 'HandleWebSocket.handleWebSocket'
 export const DevContainerDetect = 'DevContainer.detect'
 export const DevContainerReadConfiguration = 'DevContainer.readConfiguration'

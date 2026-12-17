@@ -3,16 +3,7 @@ import { verifyDevContainer } from '../helpers/testDevContainer.ts'
 
 export const name = 'devcontainer.c'
 
-export const test: Test = async ({
-  Command,
-  Devcontainer,
-  Editor,
-  expect,
-  Explorer,
-  FileSystem,
-  Locator,
-  Settings,
-}) => {
+export const test: Test = async ({ Command, Devcontainer, Editor, expect, Explorer, FileSystem, Locator, Settings }) => {
   await verifyDevContainer(
     {
       Command,
@@ -26,10 +17,7 @@ export const test: Test = async ({
     },
     {
       fixture: 'c',
-      runtimeArgs: [
-        '-c',
-        'gcc -Wall -Werror src/main.c -o /tmp/devcontainer-e2e-c && /tmp/devcontainer-e2e-c',
-      ],
+      runtimeArgs: ['-c', 'gcc -Wall -Werror src/main.c -o /tmp/devcontainer-e2e-c && /tmp/devcontainer-e2e-c'],
       runtimeCommand: 'sh',
       runtimeOutput: /^c workspace fixture\s*$/,
     },

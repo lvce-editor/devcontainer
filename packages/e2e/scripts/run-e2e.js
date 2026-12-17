@@ -10,39 +10,18 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const staticServerPath = require.resolve('@lvce-editor/static-server')
 const staticServerRoot = resolve(dirname(staticServerPath), '..')
 const staticServerConfigPath = join(staticServerRoot, 'config.json')
-const originalStaticServerConfig = await readFile(
-  staticServerConfigPath,
-  'utf8',
-)
+const originalStaticServerConfig = await readFile(staticServerConfigPath, 'utf8')
 const staticServerConfig = JSON.parse(originalStaticServerConfig)
 const assetDir = staticServerConfig.commit
-const builtinExtensionsPath = join(
-  staticServerRoot,
-  'static',
-  assetDir,
-  'extensions',
-)
+const builtinExtensionsPath = join(staticServerRoot, 'static', assetDir, 'extensions')
 const extensionPath = join(builtinExtensionsPath, 'builtin.devcontainer')
 const sourceExtensionPath = join(root, '.tmp', 'dist')
-const testWithPlaywrightPackagePath =
-  require.resolve('@lvce-editor/test-with-playwright/package.json')
-const testWithPlaywrightPath = join(
-  dirname(testWithPlaywrightPackagePath),
-  'bin',
-  'test-with-playwright.js',
-)
+const testWithPlaywrightPackagePath = require.resolve('@lvce-editor/test-with-playwright/package.json')
+const testWithPlaywrightPath = join(dirname(testWithPlaywrightPackagePath), 'bin', 'test-with-playwright.js')
 const extensionBrowserUrl = `/${assetDir}/extensions/builtin.devcontainer/dist/devcontainerMain.js`
 const existingJavaScriptUrl = `/${assetDir}/packages/renderer-worker/dist/rendererWorkerMain.js`
 const workspacesPath = join(root, 'packages', 'e2e', '.tmp', 'fixtures')
-const testWorkerPath = join(
-  staticServerRoot,
-  'static',
-  assetDir,
-  'packages',
-  'test-worker',
-  'dist',
-  'testWorkerMain.js',
-)
+const testWorkerPath = join(staticServerRoot, 'static', assetDir, 'packages', 'test-worker', 'dist', 'testWorkerMain.js')
 const originalTestWorker = await readFile(testWorkerPath)
 const installedTestWorkerPath = require.resolve('@lvce-editor/test-worker')
 
@@ -55,19 +34,12 @@ try {
   // Use the page objects from our declared dependency instead of the editor's bundled version.
   await cp(installedTestWorkerPath, testWorkerPath)
 
-  staticServerConfig.files[extensionBrowserUrl] =
-    staticServerConfig.files[existingJavaScriptUrl]
+  staticServerConfig.files[extensionBrowserUrl] = staticServerConfig.files[existingJavaScriptUrl]
   await writeFile(staticServerConfigPath, JSON.stringify(staticServerConfig))
 
   const child = spawn(
     process.execPath,
-    [
-      testWithPlaywrightPath,
-      `--only-extension=${extensionPath}`,
-      '--test-path=.',
-      '--timeout=180000',
-      ...process.argv.slice(2),
-    ],
+    [testWithPlaywrightPath, `--only-extension=${extensionPath}`, '--test-path=.', '--timeout=180000', ...process.argv.slice(2)],
     {
       cwd: join(root, 'packages', 'e2e'),
       env: {

@@ -69,10 +69,7 @@ void test('queued commands are sequential; Stop settles active and queued comman
   const first = runtime.exec('printf one')
   const second = runtime.exec('printf two')
   await tick()
-  assert.equal(
-    workers[0].sent.filter((message) => message.type === 'exec').length,
-    1,
-  )
+  assert.equal(workers[0].sent.filter((message) => message.type === 'exec').length, 1)
   workers[0].emit({
     exitCode: 7,
     id: 1,
@@ -87,10 +84,7 @@ void test('queued commands are sequential; Stop settles active and queued comman
     stdout: 'one',
   })
   await tick()
-  assert.equal(
-    workers[0].sent.filter((message) => message.type === 'exec').length,
-    2,
-  )
+  assert.equal(workers[0].sent.filter((message) => message.type === 'exec').length, 2)
   const third = runtime.exec('printf three')
   runtime.stop()
   const secondResult = await second
@@ -114,10 +108,7 @@ void test('failed boot returns an error and permits retry', async () => {
 
 void test('only the prepared workspace is supported; commands require a running environment', async () => {
   const { lifecycle } = setup()
-  assert.equal(
-    ((await lifecycle.up({ workspaceFolder: '/other' })) as any).errorCode,
-    'DEVCONTAINER_BROWSER_UNSUPPORTED',
-  )
+  assert.equal(((await lifecycle.up({ workspaceFolder: '/other' })) as any).errorCode, 'DEVCONTAINER_BROWSER_UNSUPPORTED')
   assert.equal(
     (
       (await lifecycle.exec({

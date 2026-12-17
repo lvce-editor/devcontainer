@@ -8,12 +8,8 @@ export interface Result {
   stdout?: string
 }
 const failure = (errorMessage: string): Result => ({ errorMessage, ok: false })
-const encode = (value: string) =>
-  btoa(String.fromCodePoint(...new TextEncoder().encode(value)))
-const decode = (value: string) =>
-  new TextDecoder().decode(
-    Uint8Array.from(atob(value), (char) => char.codePointAt(0)!),
-  )
+const encode = (value: string) => btoa(String.fromCodePoint(...new TextEncoder().encode(value)))
+const decode = (value: string) => new TextDecoder().decode(Uint8Array.from(atob(value), (char) => char.codePointAt(0)!))
 
 export class Runtime {
   private worker?: Worker
@@ -41,35 +37,24 @@ export class Runtime {
   }
 
   start(): Promise<Result> {
-    if (this.worker)
-      return Promise.resolve(failure('The environment is already started'))
+    if (this.worker) return Promise.resolve(failure('The environment is already started'))
     return new Promise((resolve) => {
       this.ready = resolve
       try {
         const worker = this.createWorker()
         this.worker = worker
-        this.timer = setTimeout(
-          () =>
-            this.fail(
-              'Linux did not start within 120 seconds. Stop and try again.',
-            ),
-          120_000,
-        )
+        this.timer = setTimeout(() => this.fail('Linux did not start within 120 seconds. Stop and try again.'), 120_000)
         worker.onerror = (event) => {
           event.preventDefault()
           if (this.worker !== worker) return
-          this.fail(
-            'Linux failed to load. Check your connection and try Start again.',
-          )
+          this.fail('Linux failed to load. Check your connection and try Start again.')
         }
         worker.onmessage = ({ data }) => {
           if (this.worker !== worker) return
           switch (data.type) {
             case 'error': {
               console.error('[Linux]', data.message)
-              this.fail(
-                'Linux failed to load or stopped unexpectedly. Check your connection and try Start again.',
-              )
+              this.fail('Linux failed to load or stopped unexpectedly. Check your connection and try Start again.')
               break
             }
             case 'log': {
@@ -95,7 +80,7 @@ export class Runtime {
               if (!finish) return
               clearTimeout(this.commandTimer)
               try {
-                finish?.({
+                finish({
                   exitCode: data.exitCode,
                   ok: data.exitCode === 0,
                   stderr: decode(data.stderr || ''),
@@ -103,16 +88,13 @@ export class Runtime {
                 })
                 this.pending.delete(data.id)
               } catch {
-                this.fail(
-                  'Linux returned an invalid command response. Start again.',
-                )
+                this.fail('Linux returned an invalid command response. Start again.')
               }
 
               break
             }
             default:
-              if (data.type === 'progress' && data.message)
-                this.progress(data.message)
+              if (data.type === 'progress' && data.message) this.progress(data.message)
           }
         }
         worker.postMessage({ type: 'boot' })
@@ -131,15 +113,11 @@ export class Runtime {
       })
     const { worker } = this
     const run = async (): Promise<Result> => {
-      if (!worker || this.worker !== worker)
-        return failure('The environment was stopped')
+      if (!worker || this.worker !== worker) return failure('The environment was stopped')
       const id = ++this.sequence
       return new Promise((resolve) => {
         this.pending.set(id, resolve)
-        this.commandTimer = setTimeout(
-          () => this.fail('Command timed out. Start again to reset Linux.'),
-          45_000,
-        )
+        this.commandTimer = setTimeout(() => this.fail('Command timed out. Start again to reset Linux.'), 45_000)
         try {
           worker.postMessage({ command: encode(command), id, type: 'exec' })
         } catch {

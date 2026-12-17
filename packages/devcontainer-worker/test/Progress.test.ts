@@ -19,9 +19,7 @@ test('progress is bounded, isolated by operation, and released after failure', a
     await started.promise
     expect(getProgress('first')).toHaveLength(1024 * 1024)
     expect(getProgress('other')).toBe('')
-    await expect(run('second', async () => {})).rejects.toThrow(
-      'already in progress',
-    )
+    await expect(run('second', async () => {})).rejects.toThrow('already in progress')
   } finally {
     completed.resolve()
     await failed

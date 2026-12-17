@@ -9,13 +9,7 @@ test('getCliReadConfigurationArgs', () => {
     DevContainerCli.getCliReadConfigurationArgs({
       workspaceFolder: '/workspace',
     }),
-  ).toEqual([
-    'read-configuration',
-    '--workspace-folder',
-    '/workspace',
-    '--docker-path',
-    'docker',
-  ])
+  ).toEqual(['read-configuration', '--workspace-folder', '/workspace', '--docker-path', 'docker'])
 })
 
 test('getCliUpArgs', () => {
@@ -75,9 +69,7 @@ test('getDefaultWaitForOverride waits through post-create only when unset', () =
     postCreateCommand: 'npm install',
     waitFor: 'postCreateCommand',
   })
-  expect(
-    DevContainerCli.getDefaultWaitForOverride({ waitFor: 'postStartCommand' }),
-  ).toBeUndefined()
+  expect(DevContainerCli.getDefaultWaitForOverride({ waitFor: 'postStartCommand' })).toBeUndefined()
   expect(DevContainerCli.getDefaultWaitForOverride(undefined)).toBeUndefined()
 })
 
@@ -88,15 +80,7 @@ test('getCliExecArgs', () => {
       command: 'node',
       workspaceFolder: '/workspace',
     }),
-  ).toEqual([
-    'exec',
-    '--workspace-folder',
-    '/workspace',
-    '--docker-path',
-    'docker',
-    'node',
-    '--version',
-  ])
+  ).toEqual(['exec', '--workspace-folder', '/workspace', '--docker-path', 'docker', 'node', '--version'])
 })
 
 test('getDockerStopArgs', () => {
@@ -121,49 +105,31 @@ afterEach(() => {
 
 test('passes the configured Docker path as a separate CLI argument', () => {
   DevContainerCli.setDockerPath('/missing docker')
-  expect(
-    DevContainerCli.getCliUpArgs({ workspaceFolder: '/workspace' }),
-  ).toContain('/missing docker')
+  expect(DevContainerCli.getCliUpArgs({ workspaceFolder: '/workspace' })).toContain('/missing docker')
   expect(
     DevContainerCli.getCliExecArgs({
       command: 'node',
       workspaceFolder: '/workspace',
     }),
-  ).toEqual([
-    'exec',
-    '--workspace-folder',
-    '/workspace',
-    '--docker-path',
-    '/missing docker',
-    'node',
-  ])
+  ).toEqual(['exec', '--workspace-folder', '/workspace', '--docker-path', '/missing docker', 'node'])
 })
 
 test('missing Docker returns an error result without throwing', async () => {
   DevContainerCli.setDockerPath('/nonexistent-lvce-docker/docker')
-  await expect(
-    DevContainerCli.dockerStopContainer({ containerId: 'unused' }),
-  ).resolves.toMatchObject({ errorCode: 'ENOENT', ok: false })
+  await expect(DevContainerCli.dockerStopContainer({ containerId: 'unused' })).resolves.toMatchObject({ errorCode: 'ENOENT', ok: false })
 })
 
 test('cliUp preserves the missing Docker cause, error code, and raw output', async () => {
-  const workspaceFolder = await mkdtemp(
-    join(tmpdir(), 'devcontainer-cli-error-'),
-  )
+  const workspaceFolder = await mkdtemp(join(tmpdir(), 'devcontainer-cli-error-'))
   const dockerPath = join(workspaceFolder, 'missing', 'docker')
   try {
     await mkdir(join(workspaceFolder, '.devcontainer'))
-    await writeFile(
-      join(workspaceFolder, '.devcontainer', 'devcontainer.json'),
-      JSON.stringify({ image: 'ubuntu' }),
-    )
+    await writeFile(join(workspaceFolder, '.devcontainer', 'devcontainer.json'), JSON.stringify({ image: 'ubuntu' }))
     DevContainerCli.setDockerPath(dockerPath)
     const result = await DevContainerCli.cliUp({ workspaceFolder })
     expect(result).toMatchObject({
       errorCode: 'E_DOCKER_NOT_INSTALLED',
-      errorMessage: expect.stringContaining(
-        `Container executable ${dockerPath} was not found`,
-      ),
+      errorMessage: expect.stringContaining(`Container executable ${dockerPath} was not found`),
       exitCode: 1,
       missingExecutable: dockerPath,
       ok: false,
@@ -194,7 +160,5 @@ test('uses the per-connection CLI without changing the default', () => {
   ]) {
     expect(args[args.indexOf('--docker-path') + 1]).toBe('/tools/podman cli')
   }
-  expect(DevContainerCli.getCliUpArgs({ workspaceFolder: '/other' })).toContain(
-    'docker',
-  )
+  expect(DevContainerCli.getCliUpArgs({ workspaceFolder: '/other' })).toContain('docker')
 })

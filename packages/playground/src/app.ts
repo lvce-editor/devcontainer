@@ -1,12 +1,7 @@
 import type { Result } from './runtime.ts'
-import {
-  createBrowserDevContainer,
-  configuration,
-  workspaceFolder,
-} from './browser.ts'
+import { createBrowserDevContainer, configuration, workspaceFolder } from './browser.ts'
 
-const element = <T extends HTMLElement>(id: string) =>
-  document.querySelector(`#${id}`) as T
+const element = <T extends HTMLElement>(id: string) => document.querySelector(`#${id}`) as T
 const start = element<HTMLButtonElement>('start')
 const stop = element<HTMLButtonElement>('stop')
 const run = element<HTMLButtonElement>('run')
@@ -49,8 +44,7 @@ start.onclick = async () => {
     status.textContent = `Linux is ready · started in ${seconds}s`
     append(`\nLinux is ready (${seconds}s). Try sh hello.sh.\n`)
   } else {
-    status.textContent =
-      result.errorMessage || 'Linux could not start. Try Start again.'
+    status.textContent = result.errorMessage || 'Linux could not start. Try Start again.'
     append(`\n${status.textContent}\n`)
   }
   render()
@@ -82,9 +76,7 @@ element('command-form').onsubmit = async (event) => {
   })) as Result
   if (current !== session) return
   const error = result.errorMessage ? result.errorMessage + '\n' : ''
-  append(
-    `${result.stdout || ''}${result.stderr || ''}${error}[exit ${result.exitCode ?? 'unavailable'}]\n`,
-  )
+  append(`${result.stdout || ''}${result.stderr || ''}${error}[exit ${result.exitCode ?? 'unavailable'}]\n`)
   busy = false
   if (result.exitCode === undefined && !result.ok && !result.errorCode) {
     await lifecycle.stop({ workspaceFolder })
@@ -97,27 +89,16 @@ element('command-form').onsubmit = async (event) => {
 element('clear').onclick = () => {
   output.textContent = ''
 }
-for (const button of document.querySelectorAll<HTMLButtonElement>(
-  '[data-command]',
-)) {
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-command]')) {
   button.onclick = () => {
     command.value = button.dataset.command || ''
     command.focus()
   }
 }
-const supported =
-  globalThis.isSecureContext &&
-  'serviceWorker' in navigator &&
-  typeof WebAssembly === 'object'
-if (!supported)
-  status.textContent =
-    'Use a modern desktop browser over HTTPS to run this playground.'
-else if (
-  typeof SharedArrayBuffer === 'undefined' ||
-  !globalThis.crossOriginIsolated
-) {
-  status.textContent =
-    'Preparing browser isolation. If this message remains, allow service workers and reload in a modern desktop browser.'
+const supported = globalThis.isSecureContext && 'serviceWorker' in navigator && typeof WebAssembly === 'object'
+if (!supported) status.textContent = 'Use a modern desktop browser over HTTPS to run this playground.'
+else if (typeof SharedArrayBuffer === 'undefined' || !globalThis.crossOriginIsolated) {
+  status.textContent = 'Preparing browser isolation. If this message remains, allow service workers and reload in a modern desktop browser.'
 } else {
   status.textContent = 'Ready to start · no download until you click Start'
   render()
@@ -126,11 +107,8 @@ try {
   const response = await fetch('./assets.json')
   if (!response.ok) throw new Error('Asset manifest unavailable')
   const assets: { bytes: number }[] = await response.json()
-  const mib =
-    assets.reduce((total, asset) => total + asset.bytes, 0) / 1024 / 1024
-  element('download').textContent =
-    `Environment assets: ${mib.toFixed(1)} MiB · first start may take a moment`
+  const mib = assets.reduce((total, asset) => total + asset.bytes, 0) / 1024 / 1024
+  element('download').textContent = `Environment assets: ${mib.toFixed(1)} MiB · first start may take a moment`
 } catch {
-  element('download').textContent =
-    'Asset information unavailable. Reload to retry.'
+  element('download').textContent = 'Asset information unavailable. Reload to retry.'
 }

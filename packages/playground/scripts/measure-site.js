@@ -2,9 +2,7 @@ import { appendFile, readdir, stat } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 
-const root = fileURLToPath(
-  new URL('../../../.tmp/playground/', import.meta.url),
-)
+const root = fileURLToPath(new URL('../../../.tmp/playground/', import.meta.url))
 let bytes = 0
 for (const name of await readdir(root, { recursive: true })) {
   const info = await stat(join(root, name))

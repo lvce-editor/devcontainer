@@ -2,11 +2,7 @@ import { expect, test } from '@jest/globals'
 import * as CliJson from '../src/parts/CliJson/CliJson.js'
 
 test('parseFinalJson - logs before json', () => {
-  expect(
-    CliJson.parseFinalJson(
-      'starting\n{"outcome":"success","containerId":"abc"}',
-    ),
-  ).toEqual({
+  expect(CliJson.parseFinalJson('starting\n{"outcome":"success","containerId":"abc"}')).toEqual({
     json: {
       containerId: 'abc',
       outcome: 'success',
@@ -15,11 +11,7 @@ test('parseFinalJson - logs before json', () => {
 })
 
 test('parseFinalJson - nested object', () => {
-  expect(
-    CliJson.parseFinalJson(
-      'log\n{"outcome":"success","config":{"name":"app"}}',
-    ),
-  ).toEqual({
+  expect(CliJson.parseFinalJson('log\n{"outcome":"success","config":{"name":"app"}}')).toEqual({
     json: {
       config: {
         name: 'app',
@@ -30,19 +22,13 @@ test('parseFinalJson - nested object', () => {
 })
 
 test('parseFinalJson - malformed output', () => {
-  expect(() => CliJson.parseFinalJson('not json')).toThrow(
-    'Failed to parse devcontainer cli json result',
-  )
+  expect(() => CliJson.parseFinalJson('not json')).toThrow('Failed to parse devcontainer cli json result')
 })
 
 test('parseFinalJson - empty output', () => {
-  expect(() => CliJson.parseFinalJson('')).toThrow(
-    'Expected devcontainer cli output to contain a json result',
-  )
+  expect(() => CliJson.parseFinalJson('')).toThrow('Expected devcontainer cli output to contain a json result')
 })
 
 test('parseFinalJson - malformed object at the start of output', () => {
-  expect(() => CliJson.parseFinalJson('{invalid json')).toThrow(
-    'Failed to parse devcontainer cli json result',
-  )
+  expect(() => CliJson.parseFinalJson('{invalid json')).toThrow('Failed to parse devcontainer cli json result')
 })

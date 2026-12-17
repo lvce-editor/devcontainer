@@ -14,8 +14,7 @@ const spawn = jest.fn((_command: string, args: readonly string[]) => {
   children.push(child)
   return child
 })
-const { createForwardPorts } =
-  await import('../src/parts/ForwardPorts/ForwardPorts.ts')
+const { createForwardPorts } = await import('../src/parts/ForwardPorts/ForwardPorts.ts')
 const ForwardPorts = createForwardPorts({ runProcess: probe, spawn })
 const servers: Server[] = []
 const sockets: Socket[] = []
@@ -24,8 +23,7 @@ const listen = async (server: Server): Promise<number> => {
   servers.push(server)
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
   const address = server.address()
-  if (!address || typeof address !== 'object')
-    throw new Error('Missing server address')
+  if (!address || typeof address !== 'object') throw new Error('Missing server address')
   return address.port
 }
 const freePort = async (): Promise<number> => {
@@ -62,8 +60,7 @@ afterEach(async () => {
     child.kill()
     await closed
   }
-  for (const server of servers.splice(0))
-    await new Promise<void>((resolve) => server.close(() => resolve()))
+  for (const server of servers.splice(0)) await new Promise<void>((resolve) => server.close(() => resolve()))
   probeResult = { exitCode: 0, stderr: '', stdout: '/usr/bin/node\n' }
   jest.clearAllMocks()
 })
@@ -75,17 +72,8 @@ test('no configuration does not launch any container commands', async () => {
 })
 
 test('reports invalid ports and conflicting destinations', async () => {
-  for (const forwardPorts of [
-    [0],
-    [65_536],
-    ['3000'],
-    [1.5],
-    {},
-    ['db:3000', 3000],
-  ]) {
-    await expect(
-      ForwardPorts.ensure({ containerId: 'one', forwardPorts }),
-    ).rejects.toThrow(/forwardPorts/)
+  for (const forwardPorts of [[0], [65_536], ['3000'], [1.5], {}, ['db:3000', 3000]]) {
+    await expect(ForwardPorts.ensure({ containerId: 'one', forwardPorts })).rejects.toThrow(/forwardPorts/)
   }
 })
 
@@ -96,10 +84,7 @@ test('relays binary data after a client half-close and reuses concurrent starts'
   }
   // Capture diagnostics for the real TCP relay and child process.
   // eslint-disable-next-line unit-test/no-real-timers
-  const timer = setTimeout(
-    () => console.error('Half-close events', events),
-    4000,
-  )
+  const timer = setTimeout(() => console.error('Half-close events', events), 4000)
   try {
     const target = await listen(
       createServer({ allowHalfOpen: true }, (socket) => {
@@ -135,23 +120,17 @@ test('relays binary data after a client half-close and reuses concurrent starts'
       forwardPorts: [port, port],
       remoteUser: 'node',
     }
-    await Promise.all([
-      ForwardPorts.ensure(options),
-      ForwardPorts.ensure(options),
-    ])
+    await Promise.all([ForwardPorts.ensure(options), ForwardPorts.ensure(options)])
     expect(probe).toHaveBeenCalledTimes(1)
     const payload = Buffer.alloc(1024 * 1024, 0x80)
     record('reading binary response')
     expect(await read(port, payload)).toEqual(payload)
     record('binary response received')
-    expect(spawn.mock.calls[0].slice(0, 2)).toEqual([
-      'podman',
-      expect.arrayContaining(['--user', 'node', 'one']),
-    ])
+    expect(spawn.mock.calls[0].slice(0, 2)).toEqual(['podman', expect.arrayContaining(['--user', 'node', 'one'])])
     record('removing listener')
     await ForwardPorts.remove('one')
     record('listener removed')
-    await expect(read(port, Buffer.from('closed'))).rejects.toThrow()
+    await expect(read(port, Buffer.from('closed'))).rejects.toThrow(/ECONNREFUSED/)
     record('closed listener rejected connection')
     await ForwardPorts.ensure(options)
     record('listener reopened')
@@ -175,7 +154,7 @@ test('host conflicts roll back all newly opened listeners and preserve the other
       forwardPorts: [first, occupied],
     }),
   ).rejects.toThrow(/Free this host port/)
-  await expect(read(first, Buffer.from('closed'))).rejects.toThrow()
+  await expect(read(first, Buffer.from('closed'))).rejects.toThrow(/ECONNREFUSED/)
   const response = await read(occupied, Buffer.from('test'))
   expect(response.toString()).toBe('owner')
 })
@@ -195,11 +174,7 @@ test('disposing an active connection releases its listener and engine process', 
   const accepted = Promise.withResolvers<void>()
   const engineClosed = Promise.withResolvers<void>()
   spawn.mockImplementationOnce(() => {
-    const child = realSpawn(
-      process.execPath,
-      ['-e', 'process.stdin.resume()'],
-      { stdio: 'pipe' },
-    )
+    const child = realSpawn(process.execPath, ['-e', 'process.stdin.resume()'], { stdio: 'pipe' })
     children.push(child)
     child.once('close', () => engineClosed.resolve())
     accepted.resolve()
@@ -223,7 +198,7 @@ test('disposing an active connection releases its listener and engine process', 
   ForwardPorts.dispose()
   await closed
   await engineClosed.promise
-  await expect(read(port, Buffer.from('closed'))).rejects.toThrow()
+  await expect(read(port, Buffer.from('closed'))).rejects.toThrow(/ECONNREFUSED/)
   await ForwardPorts.ensure({ containerId: 'one', forwardPorts: [port] })
 })
 
@@ -240,7 +215,7 @@ test('replacing a workspace container closes its previous listener', async () =>
     forwardPorts: [second],
     workspaceFolder: '/workspace',
   })
-  await expect(read(first, Buffer.from('closed'))).rejects.toThrow()
+  await expect(read(first, Buffer.from('closed'))).rejects.toThrow(/ECONNREFUSED/)
   await ForwardPorts.remove('two')
-  await expect(read(second, Buffer.from('closed'))).rejects.toThrow()
+  await expect(read(second, Buffer.from('closed'))).rejects.toThrow(/ECONNREFUSED/)
 })

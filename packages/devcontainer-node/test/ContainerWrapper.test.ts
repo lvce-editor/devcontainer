@@ -12,10 +12,7 @@ import {
   type ICommandResult,
   type IPassthroughOptions,
 } from '../src/parts/ContainerWrapper/AppleContainerCli.ts'
-import {
-  type IContainerWrapperHost,
-  runContainerWrapper,
-} from '../src/parts/ContainerWrapper/ContainerWrapper.ts'
+import { type IContainerWrapperHost, runContainerWrapper } from '../src/parts/ContainerWrapper/ContainerWrapper.ts'
 import type { DevContainersCliUnsentKey } from '../src/parts/ContainerWrapper/DevContainersCli.ts'
 import type {
   DockerCommand,
@@ -24,18 +21,9 @@ import type {
   DockerOptionValue,
   DockerUsageKey,
 } from '@devcontainers/cli/dist/spec-shutdown/dockerCLITypes.js'
-import type {
-  IAppleContainer,
-  IAppleImage,
-  IAppleVolume,
-} from '../src/parts/ContainerWrapper/DockerModel.ts'
+import type { IAppleContainer, IAppleImage, IAppleVolume } from '../src/parts/ContainerWrapper/DockerModel.ts'
 import { GoTemplate } from '../src/parts/ContainerWrapper/GoTemplate.ts'
-import {
-  getDefaultResources,
-  toAppleBuildCommand,
-  toAppleExecCommand,
-  toAppleRunCommand,
-} from '../src/parts/ContainerWrapper/TranslateArgs.ts'
+import { getDefaultResources, toAppleBuildCommand, toAppleExecCommand, toAppleRunCommand } from '../src/parts/ContainerWrapper/TranslateArgs.ts'
 
 const resources = { memoryBytes: 64 * 2 ** 30, cpus: 10, architecture: 'arm64' }
 
@@ -57,12 +45,7 @@ const image: IAppleImage = {
   ],
 }
 
-function container(
-  id: string,
-  state: 'running' | 'stopped',
-  labels: Record<string, string>,
-  startedDate?: string,
-): IAppleContainer {
+function container(id: string, state: 'running' | 'stopped', labels: Record<string, string>, startedDate?: string): IAppleContainer {
   return {
     id,
     configuration: {
@@ -107,19 +90,14 @@ function container(
     status: {
       state,
       startedDate,
-      networks:
-        state === 'running'
-          ? [{ network: 'default', ipv4Address: '192.168.64.17/24' }]
-          : [],
+      networks: state === 'running' ? [{ network: 'default', ipv4Address: '192.168.64.17/24' }] : [],
     },
   }
 }
 
 /** Samples of a command's options: `true` for a flag, otherwise values, which must include the option's fixed values. */
 type OptionSamples<Command extends DockerCommand> = {
-  readonly [Name in DockerOptionName<Command>]: [
-    DockerOptionValue<Command, Name>,
-  ] extends [never]
+  readonly [Name in DockerOptionName<Command>]: [DockerOptionValue<Command, Name>] extends [never]
     ? true
     : readonly DockerOptionValue<Command, Name>[]
 }
@@ -183,9 +161,7 @@ const devContainersCliSamples = {
       '--label': ['a=1'],
       '--no-cache': true,
       '--pull': true,
-      '--build-context': [
-        'dev_containers_feature_content_source=/tmp/features',
-      ],
+      '--build-context': ['dev_containers_feature_content_source=/tmp/features'],
       '--security-opt': ['label=disable'],
       '--output': ['type=image'],
       '--cache-to': ['type=inline'],
@@ -199,9 +175,7 @@ const devContainersCliSamples = {
       '--sig-proxy': ['false'],
       '-a': ['STDOUT', 'STDERR'],
       '-p': ['127.0.0.1:3000:3000'],
-      '--mount': [
-        'type=bind,source=/Users/me/project,target=/workspaces/project',
-      ],
+      '--mount': ['type=bind,source=/Users/me/project,target=/workspaces/project'],
       '-v': ['/Users/me/project:/workspaces/project'],
       '-l': ['devcontainer.local_folder=/Users/me/project'],
       '-e': ['A=1'],
@@ -294,8 +268,7 @@ class TestHost implements IContainerWrapperHost {
       this.calls.push(args.join(' '))
       if (args[0] === '--version') {
         return {
-          stdout:
-            'container CLI version 1.7.1 (build: release, commit: a15b460)\n',
+          stdout: 'container CLI version 1.7.1 (build: release, commit: a15b460)\n',
           stderr: '',
           code: 0,
         }
@@ -305,22 +278,13 @@ class TestHost implements IContainerWrapperHost {
         return { stdout: '', stderr: 'Error: XPC connection error\n', code: 1 }
       }
       if (args[0] === 'list') {
-        const containers =
-          this.containers.length > 1
-            ? this.containers.shift()!
-            : this.containers[0]
+        const containers = this.containers.length > 1 ? this.containers.shift()! : this.containers[0]
         return { stdout: JSON.stringify(containers), stderr: '', code: 0 }
       }
       if (args[0] === 'volume' && args[1] === 'list') {
         return { stdout: JSON.stringify(this.volumes), stderr: '', code: 0 }
       }
-      if (
-        args[0] === 'volume' &&
-        args[1] === 'create' &&
-        this.volumes.some(
-          (volume) => volume.configuration.name === args[args.length - 1],
-        )
-      ) {
+      if (args[0] === 'volume' && args[1] === 'create' && this.volumes.some((volume) => volume.configuration.name === args[args.length - 1])) {
         return {
           stdout: '',
           stderr: `Error: volume '${args[args.length - 1]}' already exists\n`,
@@ -328,17 +292,12 @@ class TestHost implements IContainerWrapperHost {
         }
       }
       if (args[0] === 'image' && args[1] === 'inspect') {
-        const found = this.images.filter(
-          (image) =>
-            image.configuration.name === `docker.io/library/${args[2]}:latest`,
-        )
+        const found = this.images.filter((image) => image.configuration.name === `docker.io/library/${args[2]}:latest`)
         return found.length
           ? { stdout: JSON.stringify(found), stderr: '', code: 0 }
           : {
               stdout: '',
-              stderr: translateAppleErrors(
-                `Error: image not found: ${args[2]}`,
-              ),
+              stderr: translateAppleErrors(`Error: image not found: ${args[2]}`),
               code: 1,
             }
       }
@@ -395,14 +354,10 @@ describe('Container wrapper', () => {
       folderContainers: new GoTemplate(
         '[{{json (.Label "devcontainer.local_folder")}},{{json (.Label "devcontainer.config_file")}},{{json .State}}]',
       ).execute(summary),
-      missingIndex: new GoTemplate(
-        '{{index .Config.Labels "missing"}}',
-      ).execute(summary),
+      missingIndex: new GoTemplate('{{index .Config.Labels "missing"}}').execute(summary),
       missingField: new GoTemplate('{{.Config.Image}}').execute(summary),
       pipe: new GoTemplate('{{- .State | upper -}} !').execute(summary),
-      unsupported: errorOf(
-        () => new GoTemplate('{{range .Mounts}}{{.Name}}{{end}}'),
-      ),
+      unsupported: errorOf(() => new GoTemplate('{{range .Mounts}}{{.Name}}{{end}}')),
     }).toEqual({
       folderContainers: '["/project","","running"]',
       missingIndex: '',
@@ -456,34 +411,10 @@ describe('Container wrapper', () => {
       ),
       create: toAppleRunCommand(
         'create',
-        [
-          '-d',
-          '--rm=false',
-          '-m',
-          '4g',
-          '--network',
-          'none',
-          '--tmpfs',
-          '/scratch:ro,noexec,size=64m',
-          'alpine',
-        ],
+        ['-d', '--rm=false', '-m', '4g', '--network', 'none', '--tmpfs', '/scratch:ro,noexec,size=64m', 'alpine'],
         resources,
       ),
-      exec: toAppleExecCommand([
-        '-i',
-        '-t',
-        '-u',
-        'vscode',
-        '-e',
-        'A=1',
-        '-w',
-        '/workspaces',
-        '--privileged',
-        'id',
-        'sh',
-        '-c',
-        'echo -e',
-      ]),
+      exec: toAppleExecCommand(['-i', '-t', '-u', 'vscode', '-e', 'A=1', '-w', '/workspaces', '--privileged', 'id', 'sh', '-c', 'echo -e']),
       build: toAppleBuildCommand([
         '-f',
         'Dockerfile',
@@ -498,100 +429,37 @@ describe('Container wrapper', () => {
         'x',
         '.',
       ]),
-      buildContext: errorOf(() =>
-        toAppleBuildCommand(['--build-context', 'a=/b', '.']),
-      ),
+      buildContext: errorOf(() => toAppleBuildCommand(['--build-context', 'a=/b', '.'])),
       // Restrictions that Apple's CLI can't apply fail rather than letting the container or build run without them.
       restrictions: [
-        errorOf(() =>
-          toAppleRunCommand(
-            'run',
-            ['--security-opt', 'seccomp=/profile.json', 'alpine'],
-            resources,
-          ),
-        ),
-        errorOf(() =>
-          toAppleRunCommand(
-            'create',
-            ['--security-opt', 'no-new-privileges', 'alpine'],
-            resources,
-          ),
-        ),
-        errorOf(() =>
-          toAppleRunCommand(
-            'run',
-            ['--security-opt', 'seccomp=unconfined:profile.json', 'alpine'],
-            resources,
-          ),
-        ),
-        errorOf(() =>
-          toAppleRunCommand('run', ['--runtime', 'runsc', 'alpine'], resources),
-        ),
+        errorOf(() => toAppleRunCommand('run', ['--security-opt', 'seccomp=/profile.json', 'alpine'], resources)),
+        errorOf(() => toAppleRunCommand('create', ['--security-opt', 'no-new-privileges', 'alpine'], resources)),
+        errorOf(() => toAppleRunCommand('run', ['--security-opt', 'seccomp=unconfined:profile.json', 'alpine'], resources)),
+        errorOf(() => toAppleRunCommand('run', ['--runtime', 'runsc', 'alpine'], resources)),
         errorOf(() => toAppleBuildCommand(['--network', 'none', '.'])),
-        errorOf(() =>
-          toAppleBuildCommand(['--security-opt', 'apparmor=strict', '.']),
-        ),
-        errorOf(() =>
-          toAppleBuildCommand([
-            '--security-opt',
-            'seccomp:unconfined=profile.json',
-            '.',
-          ]),
-        ),
+        errorOf(() => toAppleBuildCommand(['--security-opt', 'apparmor=strict', '.'])),
+        errorOf(() => toAppleBuildCommand(['--security-opt', 'seccomp:unconfined=profile.json', '.'])),
       ],
       // Relaxing Docker's defaults or choosing them is left out.
       relaxations: {
-        run: toAppleRunCommand(
-          'run',
-          ['--security-opt', 'label=disable', '--runtime', 'runc', 'alpine'],
-          resources,
-        ).ignored,
-        build: toAppleBuildCommand([
-          '--network',
-          'host',
-          '--network=default',
-          '--security-opt',
-          'seccomp=unconfined',
-          '.',
-        ]).ignored,
+        run: toAppleRunCommand('run', ['--security-opt', 'label=disable', '--runtime', 'runc', 'alpine'], resources).ignored,
+        build: toAppleBuildCommand(['--network', 'host', '--network=default', '--security-opt', 'seccomp=unconfined', '.']).ignored,
       },
       // Apple's mounts have no subfolders of volumes, so the whole volume would be mounted.
       volumeSubpath: errorOf(() =>
-        toAppleRunCommand(
-          'run',
-          [
-            '--mount',
-            'type=volume,source=shared,target=/workspaces,volume-subpath=project',
-            'alpine',
-          ],
-          resources,
-        ),
+        toAppleRunCommand('run', ['--mount', 'type=volume,source=shared,target=/workspaces,volume-subpath=project', 'alpine'], resources),
       ),
       // Like Docker's CLI, the last occurrence of a boolean option decides it.
       lastFlags: {
         run: toAppleRunCommand(
           'run',
-          [
-            '--rm',
-            '--rm=false',
-            '--privileged',
-            '--privileged=false',
-            '-d',
-            '--detach=false',
-            '--init=false',
-            '--init',
-            'alpine',
-          ],
+          ['--rm', '--rm=false', '--privileged', '--privileged=false', '-d', '--detach=false', '--init=false', '--init', 'alpine'],
           resources,
         ),
         exec: toAppleExecCommand(['-t', '--tty=false', 'project', 'sh']),
         build: toAppleBuildCommand(['--no-cache', '--no-cache=false', '.']),
       },
-      defaultMemory: [4, 16, 24, 64].map(
-        (gibibytes) =>
-          getDefaultResources({ memoryBytes: gibibytes * 2 ** 30, cpus: 8 })
-            .memory,
-      ),
+      defaultMemory: [4, 16, 24, 64].map((gibibytes) => getDefaultResources({ memoryBytes: gibibytes * 2 ** 30, cpus: 8 }).memory),
     }).toEqual({
       run: {
         args: [
@@ -627,49 +495,20 @@ describe('Container wrapper', () => {
           'echo Container started',
           '-',
         ],
-        ignored: [
-          '--security-opt',
-          '--privileged (added all capabilities instead)',
-          '--network host',
-        ],
+        ignored: ['--security-opt', '--privileged (added all capabilities instead)', '--network host'],
         detach: false,
         interactive: false,
         sigProxy: false,
       },
       create: {
-        args: [
-          'create',
-          '--memory',
-          '4g',
-          '--network',
-          'none',
-          '--tmpfs',
-          '/scratch:ro,noexec,size=64m',
-          '--cpus',
-          '10',
-          'alpine',
-        ],
+        args: ['create', '--memory', '4g', '--network', 'none', '--tmpfs', '/scratch:ro,noexec,size=64m', '--cpus', '10', 'alpine'],
         ignored: [],
         detach: true,
         interactive: false,
         sigProxy: true,
       },
       exec: {
-        args: [
-          'exec',
-          '--interactive',
-          '--tty',
-          '--user',
-          'vscode',
-          '--env',
-          'A=1',
-          '--workdir',
-          '/workspaces',
-          'id',
-          'sh',
-          '-c',
-          'echo -e',
-        ],
+        args: ['exec', '--interactive', '--tty', '--user', 'vscode', '--env', 'A=1', '--workdir', '/workspaces', 'id', 'sh', '-c', 'echo -e'],
         ignored: ['--privileged'],
         interactive: true,
       },
@@ -690,8 +529,7 @@ describe('Container wrapper', () => {
         ],
         ignored: ['--cache-from'],
       },
-      buildContext:
-        'Error: --build-context is not supported by Apple container.',
+      buildContext: 'Error: --build-context is not supported by Apple container.',
       restrictions: [
         'Error: --security-opt seccomp=/profile.json is not supported by Apple container.',
         'Error: --security-opt no-new-privileges is not supported by Apple container.',
@@ -705,21 +543,10 @@ describe('Container wrapper', () => {
         run: ['--security-opt'],
         build: ['--network', '--security-opt'],
       },
-      volumeSubpath:
-        'Error: --mount volume-subpath is not supported by Apple container.',
+      volumeSubpath: 'Error: --mount volume-subpath is not supported by Apple container.',
       lastFlags: {
         run: {
-          args: [
-            'run',
-            '--init',
-            '--memory',
-            '8G',
-            '--cpus',
-            '10',
-            '--progress',
-            'none',
-            'alpine',
-          ],
+          args: ['run', '--init', '--memory', '8G', '--cpus', '10', '--progress', 'none', 'alpine'],
           ignored: [],
           detach: false,
           interactive: false,
@@ -740,15 +567,9 @@ describe('Container wrapper', () => {
     const host = new TestHost()
     const labels = {
       'devcontainer.local_folder': '/Users/me/project',
-      'devcontainer.config_file':
-        '/Users/me/project/.devcontainer/devcontainer.json',
+      'devcontainer.config_file': '/Users/me/project/.devcontainer/devcontainer.json',
     }
-    host.containers = [
-      [
-        container('project', 'running', labels, '2026-11-30T09:30:02Z'),
-        container('other', 'stopped', {}, '2026-11-30T09:30:02Z'),
-      ],
-    ]
+    host.containers = [[container('project', 'running', labels, '2026-11-30T09:30:02Z'), container('other', 'stopped', {}, '2026-11-30T09:30:02Z')]]
     host.volumes = [
       {
         configuration: {
@@ -758,26 +579,12 @@ describe('Container wrapper', () => {
         },
       },
     ]
-    const inspected = JSON.parse(
-      (await run(host, 'inspect', '--type', 'container', 'project')).stdout,
-    )[0]
+    const inspected = JSON.parse((await run(host, 'inspect', '--type', 'container', 'project')).stdout)[0]
     expect({
       version: await run(host, '-v'),
       buildx: await run(host, 'buildx', 'version'),
-      psQuiet: await run(
-        host,
-        'ps',
-        '-q',
-        '-a',
-        '--filter',
-        'label=devcontainer.local_folder=/Users/me/project',
-      ),
-      psRunning: await run(
-        host,
-        'ps',
-        '--format',
-        '{{.ID}} {{.State}} {{.Status}}',
-      ),
+      psQuiet: await run(host, 'ps', '-q', '-a', '--filter', 'label=devcontainer.local_folder=/Users/me/project'),
+      psRunning: await run(host, 'ps', '--format', '{{.ID}} {{.State}} {{.Status}}'),
       folderContainers: await run(
         host,
         'container',
@@ -794,61 +601,26 @@ describe('Container wrapper', () => {
         Image: inspected.Config.Image,
         User: inspected.Config.User,
         Labels: inspected.Config.Labels,
-        Mounts: inspected.Mounts.map(
-          (mount: { Type: string; Name?: string; Destination: string }) => [
-            mount.Type,
-            mount.Name,
-            mount.Destination,
-          ],
-        ),
+        Mounts: inspected.Mounts.map((mount: { Type: string; Name?: string; Destination: string }) => [mount.Type, mount.Name, mount.Destination]),
         Ports: inspected.NetworkSettings.Ports,
       },
-      metadata: await run(
-        host,
-        'inspect',
-        '--format',
-        '{{index .Config.Labels "devcontainer.metadata"}}',
-        'project',
-      ),
+      metadata: await run(host, 'inspect', '--format', '{{index .Config.Labels "devcontainer.metadata"}}', 'project'),
       missing: await run(host, 'inspect', '--type', 'container', 'missing'),
       missingImage: await run(host, 'inspect', '--type', 'image', 'missing'),
-      volumes: await run(
-        host,
-        'volume',
-        'ls',
-        '--quiet',
-        '--filter',
-        'label=vscode.dev-container-state.id=1',
-      ),
-      volumeLabels: await run(
-        host,
-        'volume',
-        'inspect',
-        '--format',
-        '{{json .Labels}}',
-        'vscode-state-1',
-      ),
+      volumes: await run(host, 'volume', 'ls', '--quiet', '--filter', 'label=vscode.dev-container-state.id=1'),
+      volumeLabels: await run(host, 'volume', 'inspect', '--format', '{{json .Labels}}', 'vscode-state-1'),
       // Like Docker's, creating an existing volume returns it, so concurrent creators can check its labels.
-      existingVolume: await run(
-        host,
-        'volume',
-        'create',
-        '--label',
-        'vscode.dev-container-state.id=2',
-        'vscode-state-1',
-      ),
+      existingVolume: await run(host, 'volume', 'create', '--label', 'vscode.dev-container-state.id=2', 'vscode-state-1'),
     }).toEqual({
       version: {
         code: 0,
-        stdout:
-          'Lvce Editor Container Wrapper version 0.1.0, Apple container version 1.7.1\n',
+        stdout: 'Lvce Editor Container Wrapper version 0.1.0, Apple container version 1.7.1\n',
         stderr: '',
       },
       buildx: {
         code: 1,
         stdout: '',
-        stderr:
-          'docker buildx is not supported by the Lvce Editor Container Wrapper.\n',
+        stderr: 'docker buildx is not supported by the Lvce Editor Container Wrapper.\n',
       },
       psQuiet: { code: 0, stdout: 'project\n', stderr: '' },
       psRunning: {
@@ -915,63 +687,26 @@ describe('Container wrapper', () => {
     )
     // Apple's CLI stores what follows the first '=' as the value, and the last value of a repeated label.
     const labels = Object.fromEntries(
-      apple.args.flatMap((arg, i) =>
-        apple.args[i - 1] === '--label'
-          ? [[arg.slice(0, arg.indexOf('=')), arg.slice(arg.indexOf('=') + 1)]]
-          : [],
-      ),
+      apple.args.flatMap((arg, i) => (apple.args[i - 1] === '--label' ? [[arg.slice(0, arg.indexOf('=')), arg.slice(arg.indexOf('=') + 1)]] : [])),
     )
     const host = new TestHost()
     // Containers that the wrapper didn't create keep their labels.
     const otherLabels = {
       'devcontainer.metadata': '[{"postCreateCommand":"a%3Db"}]',
     }
-    host.containers = [
-      [
-        container('project', 'running', labels),
-        container('other', 'running', otherLabels),
-      ],
-    ]
+    host.containers = [[container('project', 'running', labels), container('other', 'running', otherLabels)]]
     expect({
       labels,
-      ps: await run(
-        host,
-        'ps',
-        '-q',
-        '--filter',
-        `label=devcontainer.metadata=${metadata}`,
-      ),
-      inspected: JSON.parse(
-        (
-          await run(
-            host,
-            'inspect',
-            '--format',
-            '{{json .Config.Labels}}',
-            'project',
-          )
-        ).stdout,
-      ),
-      other: JSON.parse(
-        (
-          await run(
-            host,
-            'inspect',
-            '--format',
-            '{{json .Config.Labels}}',
-            'other',
-          )
-        ).stdout,
-      ),
+      ps: await run(host, 'ps', '-q', '--filter', `label=devcontainer.metadata=${metadata}`),
+      inspected: JSON.parse((await run(host, 'inspect', '--format', '{{json .Config.Labels}}', 'project')).stdout),
+      other: JSON.parse((await run(host, 'inspect', '--format', '{{json .Config.Labels}}', 'other')).stdout),
     }).toEqual({
       labels: {
-        'devcontainer.metadata':
-          '[{"postCreateCommand":"a%3Db && echo %253D"}]',
+        'devcontainer.metadata': '[{"postCreateCommand":"a%3Db && echo %253D"}]',
         'devcontainer.local_folder': '/Users/me/project',
         trailing: 'x%3D',
         repeated: '100%25',
-        'vscode.container-wrapper.escaped-labels':
-          '["devcontainer.metadata","trailing"]',
+        'vscode.container-wrapper.escaped-labels': '["devcontainer.metadata","trailing"]',
       },
       ps: { code: 0, stdout: 'project\n', stderr: '' },
       inspected: {
@@ -986,28 +721,9 @@ describe('Container wrapper', () => {
 
   test("runs and execs with the wrapper's standard input and output, detached containers without", async () => {
     const host = new TestHost()
-    await run(
-      host,
-      'run',
-      '--sig-proxy=false',
-      '-a',
-      'STDOUT',
-      'alpine',
-      'true',
-    )
+    await run(host, 'run', '--sig-proxy=false', '-a', 'STDOUT', 'alpine', 'true')
     await run(host, 'exec', '-i', 'project', 'cat')
-    const detached = await run(
-      host,
-      'run',
-      '-d',
-      '--name',
-      'x',
-      '--memory',
-      '1g',
-      '--cpus',
-      '1',
-      'alpine',
-    )
+    const detached = await run(host, 'run', '-d', '--name', 'x', '--memory', '1g', '--cpus', '1', 'alpine')
     expect({
       passthroughs: host.passthroughs.map((p) => ({
         args: p.args.join(' '),
@@ -1040,33 +756,15 @@ describe('Container wrapper', () => {
     const host = new TestHost()
     host.containers = [
       [],
-      [
-        container(
-          'project',
-          'running',
-          { 'devcontainer.local_folder': '/Users/me/project' },
-          '2026-11-30T09:30:02Z',
-        ),
-      ],
+      [container('project', 'running', { 'devcontainer.local_folder': '/Users/me/project' }, '2026-11-30T09:30:02Z')],
       [container('other', 'running', {}, '2026-11-30T09:30:02Z')],
     ]
-    await expect(
-      runContainerWrapper(
-        ['events', '--format', '{{json .}}', '--filter', 'event=start'],
-        host,
-      ),
-    ).rejects.toThrow(/stop polling/)
+    await expect(runContainerWrapper(['events', '--format', '{{json .}}', '--filter', 'event=start'], host)).rejects.toThrow(/stop polling/)
     const events = host.stdout
       .trim()
       .split('\n')
       .map((line) => JSON.parse(line))
-    expect(
-      events.map((event) => [
-        event.status,
-        event.id,
-        event.Actor.Attributes['devcontainer.local_folder'],
-      ]),
-    ).toEqual([
+    expect(events.map((event) => [event.status, event.id, event.Actor.Attributes['devcontainer.local_folder']])).toEqual([
       ['start', 'project', '/Users/me/project'],
       ['start', 'other', undefined],
     ])
@@ -1075,57 +773,34 @@ describe('Container wrapper', () => {
   test('reports the start of a container that started while events subscribed, but not earlier starts, also after the first list failed', async () => {
     const host = new TestHost()
     host.listFailures = 1
-    host.containers = [
-      [
-        container('earlier', 'running', {}, '2026-11-30T09:30:02Z'),
-        container('project', 'running', {}, '2026-11-30T09:40:02Z'),
-      ],
-    ]
-    await expect(
-      runContainerWrapper(
-        [
-          'events',
-          '--format',
-          '{{.Action}} {{.Actor.ID}}',
-          '--filter',
-          'event=start',
-        ],
-        host,
-      ),
-    ).rejects.toThrow(/stop polling/)
+    host.containers = [[container('earlier', 'running', {}, '2026-11-30T09:30:02Z'), container('project', 'running', {}, '2026-11-30T09:40:02Z')]]
+    await expect(runContainerWrapper(['events', '--format', '{{.Action}} {{.Actor.ID}}', '--filter', 'event=start'], host)).rejects.toThrow(
+      /stop polling/,
+    )
     expect(host.stdout).toEqual('start project\n')
   })
 
   test('handles every command, option and fixed option value that the Dev Containers CLI passes to Docker', async () => {
     // Fails to compile, naming them, when the samples leave out a command, option or fixed value that the Dev Containers CLI passes.
-    type Unsampled = Exclude<
-      DockerUsageKey,
-      SampledKeys<typeof devContainersCliSamples>
-    >
+    type Unsampled = Exclude<DockerUsageKey, SampledKeys<typeof devContainersCliSamples>>
     const allSampled: [Unsampled] extends [never] ? true : Unsampled = true
     // The invocations that the wrapper does not run as Docker would, apart from options that it rejects with their command,
     // and what the Dev Containers CLI never sends to the wrapper.
     const outcomes: Record<string, string> = {}
-    for (const [command, { args, options }] of Object.entries(
-      devContainersCliSamples,
-    )) {
+    for (const [command, { args, options }] of Object.entries(devContainersCliSamples)) {
       // Each command without options, and with each option value on its own, so that one rejected option hides no other.
       const samples: {
         readonly keys: readonly string[]
         readonly argv: readonly string[]
       }[] = [{ keys: [command], argv: [] }]
-      for (const [name, values] of Object.entries<true | readonly string[]>(
-        options,
-      )) {
+      for (const [name, values] of Object.entries<true | readonly string[]>(options)) {
         const key = `${command} ${name}`
         samples.push(
           ...(values === true
             ? [{ keys: [command, key], argv: [name] }]
             : values.map((value) => ({
                 keys: [command, key, `${key} ${value}`],
-                argv: joinedOptions.has(key)
-                  ? [`${name}=${value}`]
-                  : [name, value],
+                argv: joinedOptions.has(key) ? [`${name}=${value}`] : [name, value],
               }))),
         )
       }
@@ -1136,9 +811,7 @@ describe('Container wrapper', () => {
         }
         const argv = [...command.split(' '), ...sample.argv, ...args]
         const host = new TestHost()
-        host.containers = [
-          [container('project', 'running', {}, '2026-11-30T09:30:02Z')],
-        ]
+        host.containers = [[container('project', 'running', {}, '2026-11-30T09:30:02Z')]]
         host.images = [
           {
             ...image,
@@ -1148,22 +821,14 @@ describe('Container wrapper', () => {
         let outcome: string
         try {
           const code = await runContainerWrapper(argv, host)
-          const stderr = host.stderr
-            .trim()
-            .replaceAll('Lvce Editor Container Wrapper: ', '')
+          const stderr = host.stderr.trim().replaceAll('Lvce Editor Container Wrapper: ', '')
           outcome = code === 0 ? stderr || 'ok' : `exit ${code}: ${stderr}`
         } catch (error) {
           // `events` polls until the test host stops it.
-          outcome =
-            error instanceof Error && error.message === 'stop polling'
-              ? 'ok'
-              : String(error)
+          outcome = error instanceof Error && error.message === 'stop polling' ? 'ok' : String(error)
         }
         commandOutcome ??= outcome
-        if (
-          outcome !== 'ok' &&
-          (!sample.argv.length || outcome !== commandOutcome)
-        ) {
+        if (outcome !== 'ok' && (!sample.argv.length || outcome !== commandOutcome)) {
           outcomes[argv.join(' ')] = outcome
         }
       }
@@ -1172,14 +837,10 @@ describe('Container wrapper', () => {
       allSampled: true,
       outcomes: {
         // The Dev Containers CLI then builds without BuildKit.
-        'buildx version':
-          'exit 1: docker buildx is not supported by the Lvce Editor Container Wrapper.',
-        'build --cache-from vsc-project /Users/me/project/.devcontainer':
-          'Ignoring --cache-from, which Apple container does not support.',
-        'run --privileged alpine true':
-          'Ignoring --privileged (added all capabilities instead), which Apple container does not support.',
-        'run --security-opt seccomp=unconfined alpine true':
-          'Ignoring --security-opt, which Apple container does not support.',
+        'buildx version': 'exit 1: docker buildx is not supported by the Lvce Editor Container Wrapper.',
+        'build --cache-from vsc-project /Users/me/project/.devcontainer': 'Ignoring --cache-from, which Apple container does not support.',
+        'run --privileged alpine true': 'Ignoring --privileged (added all capabilities instead), which Apple container does not support.',
+        'run --security-opt seccomp=unconfined alpine true': 'Ignoring --security-opt, which Apple container does not support.',
       },
     })
   })
@@ -1210,13 +871,7 @@ describe('Container wrapper', () => {
         'Error: failed to bootstrap container (cause: "The storage device attachment is invalid.")',
         'Apple container cannot mount a volume that another running container mounts.',
       ],
-      streamed: [
-        '\u0004',
-        '',
-        'Error response from daemon: No such container: z\nout',
-        '',
-        'Error: image',
-      ],
+      streamed: ['\u0004', '', 'Error response from daemon: No such container: z\nout', '', 'Error: image'],
       beforeMarker: ['', 'Error: test\u2404'],
     })
   })

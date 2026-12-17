@@ -26,13 +26,9 @@ export const getProgress = (workspaceFolder: string) => {
 const terminate = (value: Operation): void => {
   if (!value.running || !value.child.pid) return
   if (process.platform === 'win32') {
-    spawn(
-      join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'taskkill.exe'),
-      ['/pid', String(value.child.pid), '/T', '/F'],
-      {
-        stdio: 'ignore',
-      },
-    ).on('error', () => value.child.kill())
+    spawn(join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'taskkill.exe'), ['/pid', String(value.child.pid), '/T', '/F'], {
+      stdio: 'ignore',
+    }).on('error', () => value.child.kill())
   } else {
     try {
       process.kill(-value.child.pid, 'SIGTERM')
@@ -55,12 +51,7 @@ export const dispose = (): void => {
   operations.clear()
 }
 
-export const start = async (
-  workspaceFolder: string,
-  containerId: string,
-  cliPath: string,
-  containerCli: string,
-): Promise<void> => {
+export const start = async (workspaceFolder: string, containerId: string, cliPath: string, containerCli: string): Promise<void> => {
   const previous = operations.get(workspaceFolder)
   if (previous?.running && previous.containerId === containerId) return
   if (previous) {

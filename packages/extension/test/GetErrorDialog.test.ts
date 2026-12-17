@@ -33,18 +33,11 @@ await test('ENOENT alone never offers to install Docker', () => {
 })
 
 await test('unknown errors have a useful fallback', () => {
-  assert.equal(
-    GetErrorDialog.getErrorDialog({}).message,
-    'Could not open the workspace in a container.',
-  )
+  assert.equal(GetErrorDialog.getErrorDialog({}).message, 'Could not open the workspace in a container.')
 })
 
 await test('missing Podman or custom executables never offer to install Docker', () => {
-  for (const executable of [
-    'podman',
-    '/usr/local/bin/podman',
-    '/custom/container-engine',
-  ]) {
+  for (const executable of ['podman', '/usr/local/bin/podman', '/custom/container-engine']) {
     const result = GetErrorDialog.getErrorDialog({
       errorCode: 'ENOENT',
       missingExecutable: executable,

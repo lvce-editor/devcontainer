@@ -16,8 +16,7 @@ mock.module('@lvce-editor/api', {
     closeUri: async () => {},
     createNodeRpc: async () => ({
       invoke: async (method: string) => {
-        if (method === 'DevContainer.getDockerInstallCommand')
-          return installCommand
+        if (method === 'DevContainer.getDockerInstallCommand') return installCommand
         return result
       },
     }),
@@ -27,8 +26,7 @@ mock.module('@lvce-editor/api', {
         workspaceChangeStarted?.()
         await workspaceChange
       }
-      if (terminalFailure && args[0] === 'Terminals.addTerminal')
-        throw new Error('Terminal unavailable')
+      if (terminalFailure && args[0] === 'Terminals.addTerminal') throw new Error('Terminal unavailable')
     },
     getPreference: async () => 'docker',
     getWorkspaceUri: async () => workspaceUri,
@@ -48,8 +46,7 @@ mock.module('../src/parts/Progress/Progress.ts', {
     },
   },
 })
-const Commands =
-  await import('../src/parts/DevContainerCommands/DevContainerCommands.ts')
+const Commands = await import('../src/parts/DevContainerCommands/DevContainerCommands.ts')
 beforeEach(() => {
   calls.length = 0
   progressCalls.length = 0
@@ -63,8 +60,7 @@ beforeEach(() => {
 
 await test('SSH rejection shows the real error and leaves the workspace unchanged', async () => {
   workspaceUri = 'remote-ssh://example.com/workspace'
-  const message =
-    'Reopening an SSH workspace in a devcontainer is not supported yet.'
+  const message = 'Reopening an SSH workspace in a devcontainer is not supported yet.'
   progressError = new Error(message)
   await Commands.openWorkspace()
   assert.deepEqual(calls, [
@@ -111,8 +107,7 @@ await test('an unavailable Docker daemon shows a readable dialog with its code a
         actionCommand: 'devcontainer.showLogs',
         actionLabel: 'Show Full Logs',
         errorCode: 'E_DOCKER_DAEMON_NOT_RUNNING',
-        message:
-          'Could not connect to Docker. Start Docker or check your Docker connection, then run Reopen in Container again.',
+        message: 'Could not connect to Docker. Start Docker or check your Docker connection, then run Reopen in Container again.',
         title: 'Could not open devcontainer',
         type: 'error',
       },
@@ -123,11 +118,7 @@ await test('an unavailable Docker daemon shows a readable dialog with its code a
 await test('install action opens a fresh terminal before sending the host install command', async () => {
   installCommand = 'installer command'
   await Commands.installDocker()
-  assert.deepEqual(calls, [
-    ['Layout.showPanel', 'Terminals'],
-    ['Terminals.addTerminal'],
-    ['Terminals.sendText', 'installer command\r'],
-  ])
+  assert.deepEqual(calls, [['Layout.showPanel', 'Terminals'], ['Terminals.addTerminal'], ['Terminals.sendText', 'installer command\r']])
 })
 
 await test('terminal launch failure produces one notification and never sends installation text', async () => {
@@ -146,9 +137,7 @@ await test('a ready container switches the workspace URI after the extension com
   await Commands.openWorkspace()
   assert.equal(calls.length, 0)
   await delay(10)
-  assert.deepEqual(calls, [
-    ['Workspace.setUri', 'devcontainers:///abc123', '/'],
-  ])
+  assert.deepEqual(calls, [['Workspace.setUri', 'devcontainers:///abc123', '/']])
 })
 
 for (const command of ['start', 'openWorkspace'] as const) {
@@ -157,17 +146,13 @@ for (const command of ['start', 'openWorkspace'] as const) {
     result = pending.promise
     const operation = Commands[command]()
     await delay(10)
-    assert.deepEqual(progressCalls, [
-      ['DevContainer.openWorkspace', 'file:///workspace', 'docker'],
-    ])
+    assert.deepEqual(progressCalls, [['DevContainer.openWorkspace', 'file:///workspace', 'docker']])
     assert.deepEqual(calls, [])
     pending.resolve({ ok: true, workspaceUri: 'devcontainers:///abc123' })
     await operation
     assert.deepEqual(calls, [])
     await delay(10)
-    assert.deepEqual(calls, [
-      ['Workspace.setUri', 'devcontainers:///abc123', '/'],
-    ])
+    assert.deepEqual(calls, [['Workspace.setUri', 'devcontainers:///abc123', '/']])
   })
 
   await test(`${command} leaves the workspace unchanged on failure`, async () => {

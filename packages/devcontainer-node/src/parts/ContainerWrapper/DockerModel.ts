@@ -4,10 +4,7 @@
  *  Adapted from microsoft/vscode src/vs/platform/agentHost/node/containerWrapper/dockerModel.ts
  *--------------------------------------------------------------------------------------------*/
 
-import type {
-  ContainerDetails,
-  ImageDetails,
-} from '@devcontainers/cli/dist/spec-shutdown/dockerCLITypes.js'
+import type { ContainerDetails, ImageDetails } from '@devcontainers/cli/dist/spec-shutdown/dockerCLITypes.js'
 import type { TemplateMethod } from './GoTemplate.ts'
 
 /** A container of `container inspect` and `container list --format json`, as far as the wrapper reads it. */
@@ -78,9 +75,7 @@ export interface IAppleMount {
   readonly destination: string
   readonly options?: readonly string[]
   /** E.g. `{ "virtiofs": {} }` for a bind mount or `{ "volume": { "name": "..." } }`. */
-  readonly type: Readonly<
-    Record<string, { readonly name?: string } | undefined>
-  >
+  readonly type: Readonly<Record<string, { readonly name?: string } | undefined>>
 }
 
 /** An image of `container image inspect` and `container image list --format json`. */
@@ -146,9 +141,7 @@ function getStatus(container: IAppleContainer): IAppleContainerStatus {
     : container.status
 }
 
-export function getContainerState(
-  container: IAppleContainer,
-): DockerContainerState {
+export function getContainerState(container: IAppleContainer): DockerContainerState {
   const { state, startedDate } = getStatus(container)
   if (state === 'running' || state === 'stopping') {
     return 'running'
@@ -156,17 +149,13 @@ export function getContainerState(
   return state === 'stopped' && startedDate ? 'exited' : 'created'
 }
 
-export function getContainerStartedDate(
-  container: IAppleContainer,
-): string | undefined {
+export function getContainerStartedDate(container: IAppleContainer): string | undefined {
   return getStatus(container).startedDate
 }
 
 /** Docker's name for an image reference, without the default registry and repository prefix. */
 export function toDockerImageName(reference: string): string {
-  return reference
-    .replace(/^docker\.io\/library\//, '')
-    .replace(/^docker\.io\//, '')
+  return reference.replace(/^docker\.io\/library\//, '').replace(/^docker\.io\//, '')
 }
 
 function getUser(container: IAppleContainer): string {
@@ -175,17 +164,13 @@ function getUser(container: IAppleContainer): string {
     return user.raw.userString
   }
   if (user?.id?.uid !== undefined) {
-    return user.id.gid !== undefined && user.id.gid !== 0
-      ? `${user.id.uid}:${user.id.gid}`
-      : `${user.id.uid}`
+    return user.id.gid !== undefined && user.id.gid !== 0 ? `${user.id.uid}:${user.id.gid}` : `${user.id.uid}`
   }
   return ''
 }
 
 function toDockerMount(mount: IAppleMount) {
-  const readOnly =
-    mount.options?.some((option) => option === 'ro' || option === 'readonly') ??
-    false
+  const readOnly = mount.options?.some((option) => option === 'ro' || option === 'readonly') ?? false
   const volume = mount.type.volume
   if (volume) {
     return {
@@ -219,9 +204,7 @@ function toDockerMount(mount: IAppleMount) {
   }
 }
 
-function getPorts(
-  container: IAppleContainer,
-): Record<string, { HostIp: string; HostPort: string }[]> {
+function getPorts(container: IAppleContainer): Record<string, { HostIp: string; HostPort: string }[]> {
   const ports: Record<string, { HostIp: string; HostPort: string }[]> = {}
   for (const port of container.configuration.publishedPorts ?? []) {
     for (let i = 0; i < (port.count ?? 1); i++) {
@@ -332,36 +315,22 @@ function formatDuration(milliseconds: number): string {
 }
 
 /** Converts a container to the object of `docker ps --format`, including its `.Label "key"` method. */
-export function toDockerContainerSummary(
-  container: IAppleContainer,
-  now: number,
-) {
+export function toDockerContainerSummary(container: IAppleContainer, now: number) {
   const { configuration } = container
   const state = getContainerState(container)
   const startedDate = getStatus(container).startedDate
   const labels = configuration.labels ?? {}
-  const created = configuration.creationDate
-    ? Date.parse(configuration.creationDate)
-    : now
+  const created = configuration.creationDate ? Date.parse(configuration.creationDate) : now
   const process = configuration.initProcess
-  const label: TemplateMethod = (key) =>
-    typeof key === 'string' ? (labels[key] ?? '') : ''
+  const label: TemplateMethod = (key) => (typeof key === 'string' ? (labels[key] ?? '') : '')
   return {
     ID: container.id,
     Image: toDockerImageName(configuration.image?.reference ?? ''),
-    Command: JSON.stringify(
-      [process?.executable, ...(process?.arguments ?? [])]
-        .filter((arg) => arg !== undefined)
-        .join(' '),
-    ),
+    Command: JSON.stringify([process?.executable, ...(process?.arguments ?? [])].filter((arg) => arg !== undefined).join(' ')),
     CreatedAt: configuration.creationDate ?? '',
     RunningFor: `${formatDuration(now - created)} ago`,
     Ports: Object.entries(getPorts(container))
-      .flatMap(([port, bindings]) =>
-        bindings.map(
-          (binding) => `${binding.HostIp}:${binding.HostPort}->${port}`,
-        ),
-      )
+      .flatMap(([port, bindings]) => bindings.map((binding) => `${binding.HostIp}:${binding.HostPort}->${port}`))
       .join(', '),
     State: state,
     Status:
@@ -375,15 +344,9 @@ export function toDockerContainerSummary(
     Labels: Object.entries(labels)
       .map(([key, value]) => `${key}=${value}`)
       .join(','),
-    Mounts: (configuration.mounts ?? [])
-      .map((mount) => mount.type.volume?.name ?? mount.source)
-      .join(','),
-    Networks: (getStatus(container).networks ?? [])
-      .map((n) => n.network ?? 'default')
-      .join(','),
-    LocalVolumes: String(
-      (configuration.mounts ?? []).filter((mount) => mount.type.volume).length,
-    ),
+    Mounts: (configuration.mounts ?? []).map((mount) => mount.type.volume?.name ?? mount.source).join(','),
+    Networks: (getStatus(container).networks ?? []).map((n) => n.network ?? 'default').join(','),
+    LocalVolumes: String((configuration.mounts ?? []).filter((mount) => mount.type.volume).length),
     Label: label,
   }
 }
@@ -394,9 +357,7 @@ function getImageVariant(image: IAppleImage, architecture: string) {
   return (
     variants.find(
       (variant) =>
-        (variant.platform?.os ?? variant.config?.os) === 'linux' &&
-        (variant.platform?.architecture ?? variant.config?.architecture) ===
-          architecture,
+        (variant.platform?.os ?? variant.config?.os) === 'linux' && (variant.platform?.architecture ?? variant.config?.architecture) === architecture,
     ) ?? variants[0]
   )
 }
@@ -410,17 +371,10 @@ export function toDockerImage(image: IAppleImage, architecture: string) {
   const inspected = {
     Id: `sha256:${image.id}`,
     RepoTags: [toDockerImageName(name)],
-    RepoDigests: image.configuration.descriptor?.digest
-      ? [
-          `${toDockerImageName(repository)}@${image.configuration.descriptor.digest}`,
-        ]
-      : [],
+    RepoDigests: image.configuration.descriptor?.digest ? [`${toDockerImageName(repository)}@${image.configuration.descriptor.digest}`] : [],
     Created: config?.created ?? image.configuration.creationDate ?? zeroTime,
-    Architecture:
-      config?.architecture ?? variant?.platform?.architecture ?? architecture,
-    ...(variant?.platform?.variant
-      ? { Variant: variant.platform.variant }
-      : {}),
+    Architecture: config?.architecture ?? variant?.platform?.architecture ?? architecture,
+    ...(variant?.platform?.variant ? { Variant: variant.platform.variant } : {}),
     Os: config?.os ?? variant?.platform?.os ?? 'linux',
     Size: variant?.size ?? 0,
     Config: {

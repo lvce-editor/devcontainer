@@ -30,10 +30,7 @@ export interface IAppleContainerCli {
   /** Runs a command and captures its output. */
   run(args: readonly string[]): Promise<ICommandResult>
   /** Runs a command with the wrapper's standard input and output, translating its errors; resolves to its exit code. */
-  passthrough(
-    args: readonly string[],
-    options: IPassthroughOptions,
-  ): Promise<number>
+  passthrough(args: readonly string[], options: IPassthroughOptions): Promise<number>
 }
 
 const appleNotFoundPatterns = [
@@ -43,8 +40,7 @@ const appleNotFoundPatterns = [
 const vmStorageErrorPattern = /The storage device attachment is invalid/
 /** The Dev Containers CLI's shell server waits for this marker after each command, which Apple's errors don't contain. */
 const shellServerMarker = '\u2404'
-const serviceNotRunningPattern =
-  /XPC connection error|apiserver is not running|Connection invalid/i
+const serviceNotRunningPattern = /XPC connection error|apiserver is not running|Connection invalid/i
 
 /**
  * Translates the errors of Apple's CLI to Docker's, which Dev Container tools look for, e.g. "No such container", and
@@ -54,14 +50,10 @@ export function translateAppleErrors(stderr: string): string {
   return stderr
     .split('\n')
     .map((line) => {
-      const notFound = appleNotFoundPatterns
-        .map((pattern) => pattern.exec(line.trim()))
-        .find((match) => match)
+      const notFound = appleNotFoundPatterns.map((pattern) => pattern.exec(line.trim())).find((match) => match)
       if (notFound) {
         const { kind, name } = notFound.groups!
-        return kind === 'volume'
-          ? `Error response from daemon: get ${name}: no such volume`
-          : `Error response from daemon: No such ${kind}: ${name}`
+        return kind === 'volume' ? `Error response from daemon: get ${name}: no such volume` : `Error response from daemon: No such ${kind}: ${name}`
       }
       if (vmStorageErrorPattern.test(line)) {
         return `${line}\nApple container cannot mount a volume that another running container mounts.`
@@ -85,14 +77,8 @@ export class AppleErrorTranslator {
   write(chunk: string): string {
     const lines = (this._pending + chunk).split('\n')
     this._pending = lines.pop()!
-    let output = lines.length
-      ? `${translateAppleErrors(lines.join('\n'))}\n`
-      : ''
-    if (
-      (!this._pending.startsWith('Error: ') &&
-        !'Error: '.startsWith(this._pending)) ||
-      this._pending.includes(shellServerMarker)
-    ) {
+    let output = lines.length ? `${translateAppleErrors(lines.join('\n'))}\n` : ''
+    if ((!this._pending.startsWith('Error: ') && !'Error: '.startsWith(this._pending)) || this._pending.includes(shellServerMarker)) {
       output += this._pending
       this._pending = ''
     }
@@ -107,9 +93,7 @@ export class AppleErrorTranslator {
 }
 
 /** Finds Apple's `container` CLI on macOS: the path of {@link containerPathEnvironmentVariable}, or else `container` on the `PATH` or in `/usr/local/bin`. */
-export async function findContainerExecutable(
-  env: Readonly<Record<string, string | undefined>>,
-): Promise<string | undefined> {
+export async function findContainerExecutable(env: Readonly<Record<string, string | undefined>>): Promise<string | undefined> {
   const configured = env[containerPathEnvironmentVariable]
   const candidates = configured
     ? [configured]
@@ -148,9 +132,7 @@ export class NodeAppleContainerCli implements IAppleContainerCli {
       const stderr: Buffer[] = []
       child.stdout.on('data', (chunk: Buffer) => stdout.push(chunk))
       child.stderr.on('data', (chunk: Buffer) => stderr.push(chunk))
-      child.on('error', (error) =>
-        resolve({ stdout: '', stderr: `${error.message}\n`, code: 127 }),
-      )
+      child.on('error', (error) => resolve({ stdout: '', stderr: `${error.message}\n`, code: 127 }))
       child.on('close', (code, signal) =>
         resolve({
           stdout: Buffer.concat(stdout).toString('utf8'),
@@ -161,10 +143,7 @@ export class NodeAppleContainerCli implements IAppleContainerCli {
     })
   }
 
-  passthrough(
-    args: readonly string[],
-    options: IPassthroughOptions,
-  ): Promise<number> {
+  passthrough(args: readonly string[], options: IPassthroughOptions): Promise<number> {
     return new Promise((resolve) => {
       const child = spawn(this._executable, args, {
         stdio: [options.stdin ? 'inherit' : 'ignore', 'inherit', 'pipe'],
@@ -179,9 +158,7 @@ export class NodeAppleContainerCli implements IAppleContainerCli {
       }
       // Decoding as a stream keeps a multibyte character that chunks split.
       child.stderr.setEncoding('utf8')
-      child.stderr.on('data', (chunk: string) =>
-        writeError(translator.write(chunk)),
-      )
+      child.stderr.on('data', (chunk: string) => writeError(translator.write(chunk)))
       let received: NodeJS.Signals | undefined
       const onSignal = (signal: NodeJS.Signals) => {
         received ??= signal

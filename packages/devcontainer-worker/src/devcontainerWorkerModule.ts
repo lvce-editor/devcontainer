@@ -33,9 +33,7 @@ const getState = (options: Parameters<typeof DevContainer.getState>[0]) => {
   return DevContainer.getState(options)
 }
 
-const readConfiguration = (
-  options: Parameters<typeof DevContainer.readConfiguration>[0],
-) => {
+const readConfiguration = (options: Parameters<typeof DevContainer.readConfiguration>[0]) => {
   initialize()
   return DevContainer.readConfiguration(options)
 }
@@ -50,13 +48,9 @@ const stop = (options: Parameters<typeof DevContainer.stop>[0]) => {
   return DevContainer.stop(options)
 }
 
-const up = (
-  options: Parameters<typeof DevContainer.up>[0] & { progressId?: string },
-) => {
+const up = (options: Parameters<typeof DevContainer.up>[0] & { progressId?: string }) => {
   initialize()
-  return Progress.run(options.progressId || '', (onOutput) =>
-    DevContainer.up({ ...options, onOutput }),
-  )
+  return Progress.run(options.progressId || '', (onOutput) => DevContainer.up({ ...options, onOutput }))
 }
 
 const openWorkspace = (
@@ -65,9 +59,7 @@ const openWorkspace = (
   },
 ) => {
   initialize()
-  return Progress.run(options.progressId || '', (onOutput) =>
-    DevContainer.openWorkspace({ ...options, onOutput }),
-  )
+  return Progress.run(options.progressId || '', (onOutput) => DevContainer.openWorkspace({ ...options, onOutput }))
 }
 
 const fileSystem = (...args: Parameters<typeof ContainerFileSystem.invoke>) => {
@@ -75,21 +67,16 @@ const fileSystem = (...args: Parameters<typeof ContainerFileSystem.invoke>) => {
   return ContainerFileSystem.invoke(...args)
 }
 
-const getTerminalSpawnOptions = (
-  ...args: Parameters<typeof ContainerTerminal.getSpawnOptions>
-) => {
+const getTerminalSpawnOptions = (...args: Parameters<typeof ContainerTerminal.getSpawnOptions>) => {
   initialize()
   return ContainerTerminal.getSpawnOptions(...args)
 }
 
 export const commandMap = {
   'DevContainer.disposeTerminal': ContainerTerminalSession.dispose,
-  'DevContainer.getDockerInstallCommand': () =>
-    GetDockerInstallCommand.getDockerInstallCommand(process.platform),
+  'DevContainer.getDockerInstallCommand': () => GetDockerInstallCommand.getDockerInstallCommand(process.platform),
   'DevContainer.getLifecycleProgress': async (workspaceFolder: string) =>
-    DevContainerCli.getLifecycleProgress(
-      await WorkspaceFolder.toPath(workspaceFolder),
-    ),
+    DevContainerCli.getLifecycleProgress(await WorkspaceFolder.toPath(workspaceFolder)),
   'DevContainer.getProgress': Progress.getProgress,
   'DevContainer.getTerminalSpawnOptions': getTerminalSpawnOptions,
   [DevContainerCommandType.DevContainerDetect]: detect,
@@ -99,8 +86,7 @@ export const commandMap = {
   [DevContainerCommandType.DevContainerOpenWorkspace]: openWorkspace,
   [DevContainerCommandType.DevContainerReadConfiguration]: readConfiguration,
   [DevContainerCommandType.DevContainerRemove]: remove,
-  [DevContainerCommandType.DevContainerSetDockerPath]:
-    DevContainerCli.setDockerPath,
+  [DevContainerCommandType.DevContainerSetDockerPath]: DevContainerCli.setDockerPath,
   [DevContainerCommandType.DevContainerStop]: stop,
   [DevContainerCommandType.DevContainerUp]: up,
 }

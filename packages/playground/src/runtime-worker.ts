@@ -48,8 +48,7 @@ const boot = async () => {
     },
   } as any)
   const module: any = {
-    locateFile: (name: string) =>
-      new URL(`runtime/${name}`, scope.location.href).href,
+    locateFile: (name: string) => new URL(`runtime/${name}`, scope.location.href).href,
     mainScriptUrlOrBlob: new URL('runtime/out.js', scope.location.href).href,
     onAbort: (message: string) => send({ message: message, type: 'error' }),
     preRun: [],
@@ -60,9 +59,7 @@ const boot = async () => {
       // Compression can make the reported total differ from decoded bytes.
       // Show received bytes without comparing the two quantities.
       send({
-        message: download
-          ? `Downloading Linux: ${(Number(download[1]) / 1024 / 1024).toFixed(1)} MiB received`
-          : message,
+        message: download ? `Downloading Linux: ${(Number(download[1]) / 1024 / 1024).toFixed(1)} MiB received` : message,
         type: 'progress',
       })
     },
@@ -73,10 +70,7 @@ const boot = async () => {
   // Preserve the snapshot's NIC while keeping it on an isolated virtual hub.
   // The converter's default socket backend otherwise connects to localhost.
   const network = module.arguments.indexOf('-netdev')
-  if (
-    network === -1 ||
-    module.arguments[network + 1] !== 'socket,id=vmnic,connect=127.0.0.1:8888'
-  ) {
+  if (network === -1 || module.arguments[network + 1] !== 'socket,id=vmnic,connect=127.0.0.1:8888') {
     throw new Error('Unexpected network configuration in the prepared runtime')
   }
   module.arguments[network + 1] = 'hubport,id=vmnic,hubid=0'
@@ -90,25 +84,15 @@ const boot = async () => {
     }
     // A quiet VM may never collect enough device entropy for Linux getrandom.
     // Supply a fresh browser CSPRNG seed on every boot, never in the snapshot.
-    const seed = Array.from(
-      crypto.getRandomValues(new Uint8Array(32)),
-      (byte) => byte.toString(16).padStart(2, '0'),
-    ).join('')
-    mod.FS.writeFile(
-      '/pack/info',
-      `t:${Math.round(Date.now() / 1000)}\nenv:LVCE_RANDOM_SEED=${seed}\n`,
-    )
+    const seed = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, '0')).join('')
+    mod.FS.writeFile('/pack/info', `t:${Math.round(Date.now() / 1000)}\nenv:LVCE_RANDOM_SEED=${seed}\n`)
     const callbacks = new Set<any>()
     slave.onReadable(() => {
       const ready = [...callbacks]
       callbacks.clear()
       for (const callback of ready) callback()
     })
-    mod.TTY.stream_ops.poll = (
-      _stream: unknown,
-      _timeout: unknown,
-      callback: any,
-    ) => {
+    mod.TTY.stream_ops.poll = (_stream: unknown, _timeout: unknown, callback: any) => {
       if (slave.readable) return 1
       if (callback) {
         callback.registerCleanupFunc(() => callbacks.delete(callback))
@@ -117,9 +101,7 @@ const boot = async () => {
       return 0
     }
   })
-  const { default: initialize } = await import(
-    new URL('runtime/out.js', scope.location.href).href
-  )
+  const { default: initialize } = await import(new URL('runtime/out.js', scope.location.href).href)
   await initialize(module)
 }
 

@@ -1,8 +1,4 @@
-import {
-  executeCommand,
-  getPreference,
-  showNotification,
-} from '@lvce-editor/api'
+import { executeCommand, getPreference, showNotification } from '@lvce-editor/api'
 import * as BuildError from '../BuildError/BuildError.ts'
 import * as GetErrorDialog from '../GetErrorDialog/GetErrorDialog.ts'
 import * as Progress from '../Progress/Progress.ts'
@@ -13,22 +9,14 @@ let containerCliOverride: string | undefined
 let pendingWorkspaceChanges = 0
 
 const getContainerCli = async (): Promise<string> => {
-  const value =
-    containerCliOverride ??
-    (await getPreference('devcontainer.containerCli')) ??
-    'docker'
+  const value = containerCliOverride ?? (await getPreference('devcontainer.containerCli')) ?? 'docker'
   if (typeof value !== 'string' || !value.trim()) {
-    throw new TypeError(
-      'devcontainer.containerCli must be a non-empty executable name or path',
-    )
+    throw new TypeError('devcontainer.containerCli must be a non-empty executable name or path')
   }
   return value
 }
 
-const invokeForCurrentWorkspace = async (
-  method: string,
-  options: Record<string, unknown> = {},
-) => {
+const invokeForCurrentWorkspace = async (method: string, options: Record<string, unknown> = {}) => {
   const workspaceFolder = await Workspace.getFolder()
   return Rpc.invoke(method, {
     ...options,
@@ -42,8 +30,7 @@ export const stop = () => {
 
 export const getState = async () => {
   const state = await invokeForCurrentWorkspace('DevContainer.getState')
-  if (!state || typeof state !== 'object')
-    throw new TypeError('Invalid devcontainer state')
+  if (!state || typeof state !== 'object') throw new TypeError('Invalid devcontainer state')
   return { ...state, workspaceReady: pendingWorkspaceChanges === 0 }
 }
 
@@ -67,11 +54,7 @@ export const openWorkspace = async (): Promise<void> => {
       await executeCommand('remote-server.reopenInContainer')
       return
     }
-    const result = (await Progress.run(
-      'DevContainer.openWorkspace',
-      originalWorkspace,
-      await getContainerCli(),
-    )) as {
+    const result = (await Progress.run('DevContainer.openWorkspace', originalWorkspace, await getContainerCli())) as {
       ok?: boolean
       workspaceUri?: string
       missingExecutable?: string
@@ -79,17 +62,8 @@ export const openWorkspace = async (): Promise<void> => {
       errorMessage?: string
     }
     if (!result.ok || !result.workspaceUri?.startsWith('devcontainers:///')) {
-      await Progress.appendLine(
-        `Failed to open devcontainer workspace: ${result.errorMessage || 'Unknown error'}`,
-      )
-      if (
-        result.errorCode &&
-        [
-          'E_DOCKER_DAEMON_NOT_RUNNING',
-          'DEVCONTAINER_CLI_ERROR',
-          'DEVCONTAINER_JSON_PARSE_ERROR',
-        ].includes(result.errorCode)
-      ) {
+      await Progress.appendLine(`Failed to open devcontainer workspace: ${result.errorMessage || 'Unknown error'}`)
+      if (result.errorCode && ['E_DOCKER_DAEMON_NOT_RUNNING', 'DEVCONTAINER_CLI_ERROR', 'DEVCONTAINER_JSON_PARSE_ERROR'].includes(result.errorCode)) {
         await BuildError.showError(result, originalWorkspace)
         return
       }
@@ -97,9 +71,7 @@ export const openWorkspace = async (): Promise<void> => {
       return
     }
     if ((await Workspace.getFolder()) !== originalWorkspace) {
-      throw new Error(
-        'The workspace changed while the devcontainer was building. Run Reopen in Container again for the desired workspace.',
-      )
+      throw new Error('The workspace changed while the devcontainer was building. Run Reopen in Container again for the desired workspace.')
     }
     await Progress.appendLine('Container ready. Opening the workspace…')
     const { workspaceUri } = result
@@ -123,9 +95,7 @@ export const openWorkspace = async (): Promise<void> => {
       })
     }, 0)
   } catch (error) {
-    await Progress.appendLine(
-      `Failed to open devcontainer workspace: ${error instanceof Error ? error.message : String(error)}`,
-    )
+    await Progress.appendLine(`Failed to open devcontainer workspace: ${error instanceof Error ? error.message : String(error)}`)
     await executeCommand(
       'Dialog.show',
       GetErrorDialog.getErrorDialog({
@@ -141,9 +111,7 @@ export const start = (): Promise<void> => {
 
 export const installDocker = async (): Promise<void> => {
   try {
-    const command = (await Rpc.invoke(
-      'DevContainer.getDockerInstallCommand',
-    )) as string
+    const command = (await Rpc.invoke('DevContainer.getDockerInstallCommand')) as string
     await executeCommand('Layout.showPanel', 'Terminals')
     await executeCommand('Terminals.addTerminal')
     await executeCommand('Terminals.sendText', `${command}\r`)

@@ -5,6 +5,7 @@ export const name = 'devcontainer.reopen-failure'
 
 export const test: Test = async ({ Command, expect, Locator }) => {
   const localUri = await getWorkspaceUri({ Command }, 'reopen-invalid')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', localUri)
   await Command.executeExtensionCommand('devcontainer.openWorkspace')
   const heading = Locator('.DialogHeading')

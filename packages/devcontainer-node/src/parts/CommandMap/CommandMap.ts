@@ -6,16 +6,11 @@ import * as HandleWebSocket from '../HandleWebSocket/HandleWebSocket.ts'
 
 export const commandMap = {
   [DevContainerCommandType.DevContainerNodeCliExec]: DevContainerCli.cliExec,
-  [DevContainerCommandType.DevContainerNodeCliReadConfiguration]:
-    DevContainerCli.cliReadConfiguration,
+  [DevContainerCommandType.DevContainerNodeCliReadConfiguration]: DevContainerCli.cliReadConfiguration,
   [DevContainerCommandType.DevContainerNodeCliUp]: DevContainerCli.cliUp,
-  [DevContainerCommandType.DevContainerNodeDockerRemoveContainer]:
-    DevContainerCli.dockerRemoveContainer,
-  [DevContainerCommandType.DevContainerNodeDockerStopContainer]:
-    DevContainerCli.dockerStopContainer,
-  [DevContainerCommandType.HandleElectronMessagePort]:
-    HandleElectronMessagePort.handleElectronMessagePort,
-  [DevContainerCommandType.HandleNodeMessagePort]:
-    HandleNodeMessagePort.handleNodeMessagePort,
+  [DevContainerCommandType.DevContainerNodeDockerRemoveContainer]: DevContainerCli.dockerRemoveContainer,
+  [DevContainerCommandType.DevContainerNodeDockerStopContainer]: DevContainerCli.dockerStopContainer,
+  [DevContainerCommandType.HandleElectronMessagePort]: HandleElectronMessagePort.handleElectronMessagePort,
+  [DevContainerCommandType.HandleNodeMessagePort]: HandleNodeMessagePort.handleNodeMessagePort,
   [DevContainerCommandType.HandleWebSocket]: HandleWebSocket.handleWebSocket,
 }

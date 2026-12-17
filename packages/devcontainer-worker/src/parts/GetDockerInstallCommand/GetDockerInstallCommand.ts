@@ -29,8 +29,6 @@ export const getDockerInstallCommand = (platform: string): string => {
     case 'win32':
       return 'winget install --exact --id Docker.DockerDesktop'
     default:
-      throw new Error(
-        'Automatic Docker installation is not supported on this operating system',
-      )
+      throw new Error('Automatic Docker installation is not supported on this operating system')
   }
 }

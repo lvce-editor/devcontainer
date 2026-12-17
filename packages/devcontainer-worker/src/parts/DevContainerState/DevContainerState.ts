@@ -19,10 +19,7 @@ export const get = (workspaceFolder: string): DevContainerState | undefined => {
   return state.get(workspaceFolder)
 }
 
-export const set = (
-  workspaceFolder: string,
-  value: DevContainerState,
-): DevContainerState => {
+export const set = (workspaceFolder: string, value: DevContainerState): DevContainerState => {
   state.set(workspaceFolder, value)
   return value
 }
@@ -39,9 +36,7 @@ export const getWorkspaceFolder = async (uri: string): Promise<string> => {
   const { id, workspaceFolder: sourceWorkspaceFolder } = ContainerUri.parse(uri)
   for (const [workspaceFolder, value] of state) {
     if (
-      (sourceWorkspaceFolder &&
-        workspaceFolder === sourceWorkspaceFolder &&
-        id === `workspace:${workspaceFolder}`) ||
+      (sourceWorkspaceFolder && workspaceFolder === sourceWorkspaceFolder && id === `workspace:${workspaceFolder}`) ||
       (!sourceWorkspaceFolder && value.containerId === id)
     ) {
       return workspaceFolder
@@ -49,15 +44,10 @@ export const getWorkspaceFolder = async (uri: string): Promise<string> => {
   }
   const key = sourceWorkspaceFolder || id
   const restored = await restore(key)
-  if (
-    restored &&
-    (state.get(restored)?.containerId === id || id === `workspace:${restored}`)
-  ) {
+  if (restored && (state.get(restored)?.containerId === id || id === `workspace:${restored}`)) {
     return restored
   }
-  throw new Error(
-    'Devcontainer connection is no longer available. Reopen the local workspace in its container.',
-  )
+  throw new Error('Devcontainer connection is no longer available. Reopen the local workspace in its container.')
 }
 
 export const restore = async (key: string): Promise<string | undefined> => {
@@ -65,10 +55,7 @@ export const restore = async (key: string): Promise<string | undefined> => {
   if (!connection) {
     return undefined
   }
-  const running = await DevContainerNodeClient.dockerInspectContainer(
-    connection.containerId,
-    connection.containerCli,
-  )
+  const running = await DevContainerNodeClient.dockerInspectContainer(connection.containerId, connection.containerCli)
   // Another request may already have restored or changed this workspace.
   if (!state.has(connection.workspaceFolder)) {
     const restored = set(connection.workspaceFolder, {

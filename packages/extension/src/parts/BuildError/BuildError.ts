@@ -1,10 +1,5 @@
 import type { FileSystemProvider } from '@lvce-editor/api'
-import {
-  closeUri,
-  executeCommand,
-  openUri,
-  showNotification,
-} from '@lvce-editor/api'
+import { closeUri, executeCommand, openUri, showNotification } from '@lvce-editor/api'
 
 interface BuildError {
   errorCode?: string
@@ -31,18 +26,12 @@ export const showLogs = (): void => {
       await closeUri(logsUri)
       await openUri(logsUri)
     })().catch(async () => {
-      await showNotification(
-        'error',
-        'Could not open the devcontainer logs. Try Show Full Logs again.',
-      )
+      await showNotification('error', 'Could not open the devcontainer logs. Try Show Full Logs again.')
     })
   }, 0)
 }
 
-export const showError = async (
-  error: BuildError,
-  workspaceFolder: string,
-): Promise<void> => {
+export const showError = async (error: BuildError, workspaceFolder: string): Promise<void> => {
   logs = [
     `Workspace: ${workspaceFolder}`,
     error.errorCode,
@@ -54,10 +43,7 @@ export const showError = async (
     .filter(Boolean)
     .join('\n\n')
   const daemonUnavailable = error.errorCode === 'E_DOCKER_DAEMON_NOT_RUNNING'
-  const isBuildFailure =
-    /Command failed: [^\n]*\b(?:buildx build|docker build)\b/.test(
-      error.errorMessage || '',
-    )
+  const isBuildFailure = /Command failed: [^\n]*\b(?:buildx build|docker build)\b/.test(error.errorMessage || '')
   const startupMessage = isBuildFailure
     ? 'The container image could not be built. Run “Dev Containers: Show Full Logs” to see which build step failed.'
     : 'The container could not be started. Run “Dev Containers: Show Full Logs” to see what went wrong.'

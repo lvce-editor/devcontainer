@@ -35,12 +35,9 @@ interface IPipelineNode {
   readonly kind: 'pipeline'
   readonly commands: readonly (readonly OperandNode[])[]
 }
-type OperandNode =
-  IFieldNode | IStringNode | INumberNode | IIdentifierNode | IPipelineNode
+type OperandNode = IFieldNode | IStringNode | INumberNode | IIdentifierNode | IPipelineNode
 
-type TemplatePart =
-  | { readonly kind: 'text'; readonly text: string }
-  | { readonly kind: 'action'; readonly pipeline: IPipelineNode }
+type TemplatePart = { readonly kind: 'text'; readonly text: string } | { readonly kind: 'action'; readonly pipeline: IPipelineNode }
 
 export class TemplateError extends Error {}
 
@@ -52,18 +49,10 @@ const functions: Record<string, (...args: TemplateValue[]) => TemplateValue> = {
         return target[key]
       }
       // Like a Go map, a missing key has the element type's zero value, which is an empty string for Docker's labels.
-      return isRecord(target) && typeof key === 'string'
-        ? Object.prototype.hasOwnProperty.call(target, key)
-          ? target[key]
-          : ''
-        : undefined
+      return isRecord(target) && typeof key === 'string' ? (Object.prototype.hasOwnProperty.call(target, key) ? target[key] : '') : undefined
     }, value),
   join: (value, separator) =>
-    Array.isArray(value)
-      ? value
-          .map(formatValue)
-          .join(typeof separator === 'string' ? separator : '')
-      : formatValue(value),
+    Array.isArray(value) ? value.map(formatValue).join(typeof separator === 'string' ? separator : '') : formatValue(value),
   lower: (value) => formatValue(value).toLowerCase(),
   upper: (value) => formatValue(value).toUpperCase(),
   title: (value) => formatValue(value).replace(/\b\w/g, (c) => c.toUpperCase()),
@@ -71,9 +60,7 @@ const functions: Record<string, (...args: TemplateValue[]) => TemplateValue> = {
   println: (...values) => `${values.map(formatValue).join(' ')}\n`,
 }
 
-function isRecord(
-  value: TemplateValue,
-): value is Record<string, TemplateValue> {
+function isRecord(value: TemplateValue): value is Record<string, TemplateValue> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
@@ -173,18 +160,7 @@ class Parser {
     const identifier = /^[A-Za-z_]\w*/.exec(rest)
     if (identifier) {
       this._position += identifier[0].length
-      if (
-        [
-          'range',
-          'if',
-          'with',
-          'end',
-          'else',
-          'define',
-          'template',
-          'block',
-        ].includes(identifier[0])
-      ) {
+      if (['range', 'if', 'with', 'end', 'else', 'define', 'template', 'block'].includes(identifier[0])) {
         throw new TemplateError(`'${identifier[0]}' is not supported`)
       }
       return { kind: 'identifier', name: identifier[0] }
@@ -193,10 +169,7 @@ class Parser {
   }
 
   private _skipWhitespace(): void {
-    while (
-      this._position < this._source.length &&
-      /\s/.test(this._source[this._position])
-    ) {
+    while (this._position < this._source.length && /\s/.test(this._source[this._position])) {
       this._position++
     }
   }
@@ -228,9 +201,7 @@ function parseTemplate(template: string): TemplatePart[] {
     const trimAfter = template.slice(actionStart, end).endsWith(' -')
     parts.push({
       kind: 'action',
-      pipeline: new Parser(
-        template.slice(actionStart, trimAfter ? end - 1 : end),
-      ).parsePipeline(undefined),
+      pipeline: new Parser(template.slice(actionStart, trimAfter ? end - 1 : end)).parsePipeline(undefined),
     })
     position = end + 2
     if (trimAfter) {
@@ -242,33 +213,19 @@ function parseTemplate(template: string): TemplatePart[] {
   return parts
 }
 
-function evaluateField(
-  path: readonly string[],
-  dot: TemplateValue,
-  args: TemplateValue[],
-): TemplateValue {
+function evaluateField(path: readonly string[], dot: TemplateValue, args: TemplateValue[]): TemplateValue {
   let target: TemplateValue = dot
   for (let i = 0; i < path.length; i++) {
     const value = isRecord(target) ? target[path[i]] : undefined
     // A method gets the command's arguments when it is the last element of the path.
-    target =
-      typeof value === 'function'
-        ? (value as TemplateMethod)(...(i === path.length - 1 ? args : []))
-        : value
+    target = typeof value === 'function' ? (value as TemplateMethod)(...(i === path.length - 1 ? args : [])) : value
   }
   return target
 }
 
-function evaluateCommand(
-  command: readonly OperandNode[],
-  dot: TemplateValue,
-  piped: TemplateValue[],
-): TemplateValue {
+function evaluateCommand(command: readonly OperandNode[], dot: TemplateValue, piped: TemplateValue[]): TemplateValue {
   const [first, ...rest] = command
-  const args = [
-    ...rest.map((operand) => evaluateOperand(operand, dot)),
-    ...piped,
-  ]
+  const args = [...rest.map((operand) => evaluateOperand(operand, dot)), ...piped]
   if (first.kind === 'identifier') {
     const fn = functions[first.name]
     if (!fn) {
@@ -285,10 +242,7 @@ function evaluateCommand(
   return evaluateOperand(first, dot)
 }
 
-function evaluateOperand(
-  operand: OperandNode,
-  dot: TemplateValue,
-): TemplateValue {
+function evaluateOperand(operand: OperandNode, dot: TemplateValue): TemplateValue {
   switch (operand.kind) {
     case 'string':
     case 'number':
@@ -302,10 +256,7 @@ function evaluateOperand(
   }
 }
 
-function evaluatePipeline(
-  pipeline: IPipelineNode,
-  dot: TemplateValue,
-): TemplateValue {
+function evaluatePipeline(pipeline: IPipelineNode, dot: TemplateValue): TemplateValue {
   let piped: TemplateValue[] = []
   let value: TemplateValue
   for (const command of pipeline.commands) {
@@ -324,13 +275,7 @@ export class GoTemplate {
   }
 
   execute(dot: TemplateValue): string {
-    return this._parts
-      .map((part) =>
-        part.kind === 'text'
-          ? part.text
-          : formatValue(evaluatePipeline(part.pipeline, dot)),
-      )
-      .join('')
+    return this._parts.map((part) => (part.kind === 'text' ? part.text : formatValue(evaluatePipeline(part.pipeline, dot)))).join('')
   }
 }
 

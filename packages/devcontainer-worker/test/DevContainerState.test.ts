@@ -54,11 +54,7 @@ test.each([undefined, 'podman'])(
     await DevContainerState.persist(workspaceFolder)
     DevContainerState.reset()
 
-    expect(
-      await WorkspaceFolder.toPath(
-        `${ContainerUri.create(workspaceFolder)}/file.txt`,
-      ),
-    ).toBe(workspaceFolder)
+    expect(await WorkspaceFolder.toPath(`${ContainerUri.create(workspaceFolder)}/file.txt`)).toBe(workspaceFolder)
     expect(DevContainerState.get(workspaceFolder)).toEqual(state)
     expect(inspectedEngines).toEqual([containerCli])
 
@@ -72,9 +68,7 @@ test.each([undefined, 'podman'])(
 
     await DevContainerState.forget(workspaceFolder)
     DevContainerState.reset()
-    await expect(
-      WorkspaceFolder.toPath('devcontainers:///abc123'),
-    ).rejects.toThrow('no longer available')
+    await expect(WorkspaceFolder.toPath('devcontainers:///abc123')).rejects.toThrow('no longer available')
   },
 )
 
@@ -92,12 +86,8 @@ test('does not redirect an old URI to a replacement container', async () => {
     status: 'running',
   })
 
-  await expect(
-    WorkspaceFolder.toPath('devcontainers:///abc123/file.txt'),
-  ).rejects.toThrow('no longer available')
-  expect(DevContainerState.get(workspaceFolder)?.containerId).toBe(
-    'replacement456',
-  )
+  await expect(WorkspaceFolder.toPath('devcontainers:///abc123/file.txt')).rejects.toThrow('no longer available')
+  expect(DevContainerState.get(workspaceFolder)?.containerId).toBe('replacement456')
 })
 
 test('restores saved forwarding once for concurrent requests and skips stopped containers', async () => {
@@ -123,10 +113,7 @@ test('restores saved forwarding once for concurrent requests and skips stopped c
   })
   await DevContainerState.persist(workspaceFolder)
   DevContainerState.reset()
-  await Promise.all([
-    DevContainerState.restore('abc123'),
-    DevContainerState.restore(workspaceFolder),
-  ])
+  await Promise.all([DevContainerState.restore('abc123'), DevContainerState.restore(workspaceFolder)])
   expect(forwarded).toEqual([
     expect.objectContaining({
       containerId: 'abc123',
@@ -174,7 +161,5 @@ test('a stale restoration does not reopen ports after the workspace state change
   inspected.resolve(true)
   await restoring
   expect(forwards).toBe(0)
-  expect(DevContainerState.get(workspaceFolder)?.containerId).toBe(
-    'replacement',
-  )
+  expect(DevContainerState.get(workspaceFolder)?.containerId).toBe('replacement')
 })

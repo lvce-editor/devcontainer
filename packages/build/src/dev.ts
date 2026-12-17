@@ -9,12 +9,7 @@ try {
     build.watch(),
     execa(
       process.execPath,
-      [
-        resolveServerPath(),
-        '--only-extension=.tmp/dev',
-        '--test-path=packages/e2e',
-        '--link=node_modules/@lvce-editor/test-worker',
-      ],
+      [resolveServerPath(), '--only-extension=.tmp/dev', '--test-path=packages/e2e', '--link=node_modules/@lvce-editor/test-worker'],
       {
         cwd: root,
         stdio: 'inherit',
