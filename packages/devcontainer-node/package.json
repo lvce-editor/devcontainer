@@ -45,7 +45,7 @@
     }
   },
   "dependencies": {
-    "@devcontainers/cli": "^0.89.0",
+    "@devcontainers/cli": "^0.93.0",
     "@lvce-editor/assert": "^1.9.0",
     "@lvce-editor/command": "^2.0.0",
     "@lvce-editor/pretty-error": "^2.0.2",

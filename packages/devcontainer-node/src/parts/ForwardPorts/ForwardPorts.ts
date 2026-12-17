@@ -2,6 +2,7 @@ import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import type { Server, Socket } from 'node:net'
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
+import * as AppleContainer from '../AppleContainer/AppleContainer.ts'
 import * as RunProcess from '../RunProcess/RunProcess.ts'
 import { nodeRelay, probe, pythonRelay } from './Relay.ts'
 
@@ -156,6 +157,7 @@ export const createForwardPorts = (dependencies: Host) => {
     if (forwarding.get(containerId)?.key === key) return
     await stop(containerId)
     if (ports.length === 0) return
+    const command = AppleContainer.resolveContainerCli(containerCli)
     const execArgs = [
       'exec',
       '-i',
@@ -164,7 +166,7 @@ export const createForwardPorts = (dependencies: Host) => {
     ]
     const result = await dependencies.runProcess({
       args: [...execArgs, 'sh', '-c', probe],
-      command: containerCli,
+      command,
     })
     if ('errorMessage' in result || result.exitCode !== 0) {
       throw new Error(
@@ -184,7 +186,7 @@ export const createForwardPorts = (dependencies: Host) => {
         const server = createListener(
           dependencies,
           value,
-          containerCli,
+          command,
           execArgs,
           relayArguments(executable, host, port),
           port,

@@ -1,3 +1,4 @@
+import * as AppleContainer from '../AppleContainer/AppleContainer.ts'
 import * as RunProcess from '../RunProcess/RunProcess.ts'
 
 interface Options {
@@ -60,7 +61,7 @@ const runOperation = async (
       path,
       ...(newPath ? [newPath] : []),
     ],
-    command: containerCli,
+    command: AppleContainer.resolveContainerCli(containerCli),
     input: operation === 'writeFile' ? content : undefined,
   })
   if ('errorMessage' in result) {

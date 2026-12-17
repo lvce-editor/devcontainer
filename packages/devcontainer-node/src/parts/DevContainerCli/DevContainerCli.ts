@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ErrorResult } from '../SerializeError/SerializeError.ts'
+import * as AppleContainer from '../AppleContainer/AppleContainer.ts'
 import * as CliError from '../CliError/CliError.ts'
 import * as CliJson from '../CliJson/CliJson.ts'
 import * as ContainerFileSystem from '../ContainerFileSystem/ContainerFileSystem.ts'
@@ -76,6 +77,8 @@ const isErrorResult = (
   return 'errorMessage' in result
 }
 
+export const { resolveContainerCli } = AppleContainer
+
 export const getDevcontainerCliPath = () => {
   return require.resolve('@devcontainers/cli/devcontainer.js')
 }
@@ -89,7 +92,7 @@ export const getCliReadConfigurationArgs = ({
     '--workspace-folder',
     workspaceFolder,
     '--docker-path',
-    containerCli,
+    AppleContainer.resolveContainerCli(containerCli),
   ]
 }
 
@@ -112,7 +115,7 @@ export const getCliUpArgs = ({
     '--log-level',
     'debug',
     '--docker-path',
-    containerCli,
+    AppleContainer.resolveContainerCli(containerCli),
   ]
 }
 
@@ -140,7 +143,7 @@ export const getCliExecArgs = ({
     '--workspace-folder',
     workspaceFolder,
     '--docker-path',
-    containerCli,
+    AppleContainer.resolveContainerCli(containerCli),
     command,
     ...args,
   ]
@@ -275,7 +278,7 @@ const runDocker = async (
 ): Promise<DockerCommandResult> => {
   const result = await RunProcess.runProcess({
     args,
-    command: containerCli,
+    command: AppleContainer.resolveContainerCli(containerCli),
     cwd: process.cwd(),
   })
   if (isErrorResult(result) || result.exitCode) {
@@ -305,6 +308,19 @@ export const cliUp = async (
   const configuration = (
     configurationResult.json as { configuration?: unknown } | undefined
   )?.configuration
+  const unsupportedError = AppleContainer.getUnsupportedConfigurationError(
+    options.containerCli ?? dockerPath,
+    configuration,
+  )
+  if (unsupportedError) {
+    return {
+      commandName: 'DevContainerNode.cliUp',
+      errorCode: 'E_APPLE_CONTAINER_UNSUPPORTED',
+      errorMessage: unsupportedError,
+      errorStack: undefined,
+      ok: false,
+    }
+  }
   const hasExplicitWaitFor =
     configuration !== null &&
     typeof configuration === 'object' &&
