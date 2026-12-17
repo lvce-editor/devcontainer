@@ -80,7 +80,7 @@ export class Runtime {
               if (!finish) return
               clearTimeout(this.commandTimer)
               try {
-                finish?.({
+                finish({
                   exitCode: data.exitCode,
                   ok: data.exitCode === 0,
                   stderr: decode(data.stderr || ''),

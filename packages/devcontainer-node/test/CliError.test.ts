@@ -1,6 +1,8 @@
 import { expect, test } from '@jest/globals'
 import * as CliError from '../src/parts/CliError/CliError.ts'
 
+const Escape = '\u{001B}'
+
 test('extracts a missing custom executable from the real CLI output format', () => {
   const stdout = JSON.stringify({
     description: 'An error occurred setting up the container.',
@@ -48,7 +50,7 @@ test.each([
   ['Command failed', '', 'Command failed'],
   ['', '', ''],
   ['{"outcome":"error","message":42,"description":null}', 'Build failed', 'Build failed'],
-  ['', '\u{001B}[31mPermission denied\u{001B}[0m', 'Permission denied'],
+  ['', `${Escape}[31mPermission denied${Escape}[0m`, 'Permission denied'],
 ])('falls back to text output (%s, %s)', (stdout, stderr, errorMessage) => {
   expect(CliError.getCliError(stdout, stderr, 'docker')).toEqual({
     errorCode: 'DEVCONTAINER_CLI_ERROR',

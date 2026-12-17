@@ -130,7 +130,7 @@ test('relays binary data after a client half-close and reuses concurrent starts'
     record('removing listener')
     await ForwardPorts.remove('one')
     record('listener removed')
-    await expect(read(port, Buffer.from('closed'))).rejects.toThrow()
+    await expect(read(port, Buffer.from('closed'))).rejects.toThrow(/ECONNREFUSED/)
     record('closed listener rejected connection')
     await ForwardPorts.ensure(options)
     record('listener reopened')
@@ -154,7 +154,7 @@ test('host conflicts roll back all newly opened listeners and preserve the other
       forwardPorts: [first, occupied],
     }),
   ).rejects.toThrow(/Free this host port/)
-  await expect(read(first, Buffer.from('closed'))).rejects.toThrow()
+  await expect(read(first, Buffer.from('closed'))).rejects.toThrow(/ECONNREFUSED/)
   const response = await read(occupied, Buffer.from('test'))
   expect(response.toString()).toBe('owner')
 })
@@ -198,7 +198,7 @@ test('disposing an active connection releases its listener and engine process', 
   ForwardPorts.dispose()
   await closed
   await engineClosed.promise
-  await expect(read(port, Buffer.from('closed'))).rejects.toThrow()
+  await expect(read(port, Buffer.from('closed'))).rejects.toThrow(/ECONNREFUSED/)
   await ForwardPorts.ensure({ containerId: 'one', forwardPorts: [port] })
 })
 
@@ -215,7 +215,7 @@ test('replacing a workspace container closes its previous listener', async () =>
     forwardPorts: [second],
     workspaceFolder: '/workspace',
   })
-  await expect(read(first, Buffer.from('closed'))).rejects.toThrow()
+  await expect(read(first, Buffer.from('closed'))).rejects.toThrow(/ECONNREFUSED/)
   await ForwardPorts.remove('two')
-  await expect(read(second, Buffer.from('closed'))).rejects.toThrow()
+  await expect(read(second, Buffer.from('closed'))).rejects.toThrow(/ECONNREFUSED/)
 })

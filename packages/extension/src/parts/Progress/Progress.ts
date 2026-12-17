@@ -48,7 +48,7 @@ const refreshOutput = async (): Promise<void> => {
 }
 
 export const appendLine = async (text: string): Promise<void> => {
-  await output?.appendLine(text)
+  await output.appendLine(text)
   await refreshOutput()
 }
 
@@ -104,6 +104,7 @@ export const run = async (method: string, workspaceFolder: string, containerCli:
           } finally {
             clearTimeout(timer)
           }
+          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- finished is set by the completion callback while the race above is pending; TS does not track that
           if (!finished) await refresh()
         }
       } catch (error) {

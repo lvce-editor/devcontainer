@@ -42,7 +42,7 @@ export const read = async (key: string): Promise<Connection | undefined> => {
     }
     throw error
   }
-  const value = JSON.parse(text) as Partial<Connection>
+  const value = JSON.parse(text) as Partial<Connection> | null
   if (
     !value ||
     typeof value.containerId !== 'string' ||

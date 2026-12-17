@@ -23,6 +23,7 @@ export const verifyDevContainer = async (
   { containerCli, fixture, runtimeArgs, runtimeCommand, runtimeOutput }: Options,
 ): Promise<void> => {
   // Prepare the workspace on every URL visit, including reloads after a completed test.
+  // eslint-disable-next-line e2e/no-nondeterministic-values -- each run needs its own workspace folder: dev container connections/containers are keyed by workspace path and the copy persists across reloads
   const fixtureUrl = new URL(import.meta.resolve(`../.tmp/fixtures/${fixture}-${crypto.randomUUID()}`))
   const sourceUrl = new URL(import.meta.resolve(`../fixtures/${fixture}`))
   // Browser test modules are served under /remote, but Explorer needs a file URI.
