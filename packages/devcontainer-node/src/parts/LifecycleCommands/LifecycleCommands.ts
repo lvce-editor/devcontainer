@@ -1,6 +1,7 @@
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { spawn } from 'node:child_process'
 import { join } from 'node:path'
+import * as AppleContainer from '../AppleContainer/AppleContainer.ts'
 
 interface Operation {
   child: ChildProcessWithoutNullStreams
@@ -76,7 +77,7 @@ export const start = async (
       '--container-id',
       containerId,
       '--docker-path',
-      containerCli,
+      AppleContainer.resolveContainerCli(containerCli),
       '--log-format',
       'text',
     ],

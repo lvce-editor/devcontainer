@@ -47,3 +47,5 @@ export function getLifecycleProgress(workspaceFolder: string): {
   output: string
   running: boolean
 }
+
+export function resolveContainerCli(containerCli: string): string

@@ -15,6 +15,26 @@ and configure the selected engine on the host before starting a container.
 The setting applies to new connections; running and saved connections retain
 their original engine for execution, file access, stop, and removal.
 
+To use [Apple container](https://github.com/apple/container) on macOS 26 with
+Apple silicon, set the executable to `container`, or to its path:
+
+```json
+{
+  "devcontainer.containerCli": "container"
+}
+```
+
+Apple's CLI is not compatible with Docker's, so the Dev Containers CLI and this
+extension run it through a Docker CLI wrapper, adapted from VS Code's
+(`packages/devcontainer-node/src/parts/ContainerWrapper`). Without a path, it
+looks up `container` on the `PATH` and in `/usr/local/bin`. Install Apple
+container and start its services (`container system start`) first; Docker is
+not needed. Apple container does not support Docker Compose configurations
+(`dockerComposeFile`), privileged containers, devices, GPUs or host networking.
+Each container is a VM: one without memory or CPU limits gets a quarter of the
+host's memory (2 to 8 GiB) and all its CPUs, and a volume can be mounted by only
+one running container at a time.
+
 Rootless Podman e2e tests run in GitHub Actions on Ubuntu alongside Docker. They
 cover image startup, Dockerfile builds, mounted workspace edits, and reopening
 and editing a container workspace after the extension runtime restarts.
@@ -43,7 +63,7 @@ dependencies into `.tmp/dist`, and compresses `extension.tar.br`. Development
 startup does not need this build.
 
 - `packages/devcontainer-worker` owns editor-facing orchestration, config detection, lifecycle state, and typed RPC commands.
-- `packages/devcontainer-node` wraps host capabilities: the official `@devcontainers/cli` package and container engine teardown commands.
+- `packages/devcontainer-node` wraps host capabilities: the official `@devcontainers/cli` package, container engine teardown commands and the Apple container wrapper.
 
 The first implementation slice supports detecting a devcontainer config, reading configuration, starting a container, executing commands inside it, and stopping/removing the tracked container by id.
 

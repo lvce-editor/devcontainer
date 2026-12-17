@@ -1,4 +1,7 @@
-import { getDevcontainerCliPath } from '@lvce-editor/devcontainer-node/devcontainer-cli'
+import {
+  getDevcontainerCliPath,
+  resolveContainerCli,
+} from '@lvce-editor/devcontainer-node/devcontainer-cli'
 import { posix } from 'node:path'
 import * as ContainerTerminalSession from '../ContainerTerminalSession/ContainerTerminalSession.ts'
 import * as ContainerUri from '../ContainerUri/ContainerUri.ts'
@@ -31,11 +34,12 @@ export const getSpawnOptions = async (
   ) {
     throw new Error('Devcontainer is not running')
   }
+  const containerCli = resolveContainerCli(state.containerCli || 'docker')
   let session: { directory: string; token: string }
   try {
     session = await createSession(
       state.containerId,
-      state.containerCli || 'docker',
+      containerCli,
       state.remoteUser,
     )
   } catch (error) {
@@ -62,7 +66,7 @@ export const getSpawnOptions = async (
       '--workspace-folder',
       workspaceFolder,
       '--docker-path',
-      state.containerCli || 'docker',
+      containerCli,
       '--container-id',
       state.containerId,
       'env',

@@ -2,7 +2,16 @@ import { defineConfig } from 'eslint/config'
 import * as config from '@lvce-editor/eslint-config'
 
 export default defineConfig([
-  { ignores: ['**/playwright-report/**', '**/test-results/**'] },
+  {
+    ignores: [
+      '**/playwright-report/**',
+      '**/test-results/**',
+      // Ported from VS Code's container wrapper and kept close to its source,
+      // so that upstream fixes can be applied. TypeScript still checks it.
+      'packages/devcontainer-node/src/parts/ContainerWrapper/**',
+      'packages/devcontainer-node/test/ContainerWrapper.test.ts',
+    ],
+  },
   ...config.default,
   ...config.recommendedActions,
   {

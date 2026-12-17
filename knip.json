@@ -14,11 +14,13 @@
     "packages/devcontainer-node": {
       "entry": [
         "bin/*.js",
+        "src/containerWrapperMain.ts",
         "src/devcontainerNodeMain.ts",
         "src/parts/DevContainerCli/DevContainerCli.ts",
         "test/**/*.test.ts"
       ],
-      "project": ["bin/*.js", "src/**/*.{ts,d.ts}", "test/**/*.ts"]
+      "project": ["bin/*.js", "src/**/*.{ts,d.ts}", "test/**/*.ts"],
+      "ignore": ["src/parts/ContainerWrapper/**"]
     },
     "packages/devcontainer-worker": {
       "entry": [

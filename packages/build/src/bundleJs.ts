@@ -86,6 +86,17 @@ export const bundleJs = async (): Promise<void> => {
   )
   await bundle(
     createOptions({
+      // Run by the Apple container wrapper script, next to the bundle of
+      // packages/devcontainer-node/src/parts/AppleContainer/AppleContainer.ts.
+      input: join(
+        root,
+        'packages/devcontainer-node/src/containerWrapperMain.ts',
+      ),
+      output: join(root, '.tmp/dist/dist/containerWrapperMain.js'),
+    }),
+  )
+  await bundle(
+    createOptions({
       input: join(root, 'packages/extension/src/devcontainerMain.ts'),
       output: join(root, '.tmp/dist/dist/devcontainerMain.js'),
     }),
