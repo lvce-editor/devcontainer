@@ -1,41 +1,24 @@
 const decodeSegments = (segments: string[]): string[] => {
   const decoded = segments.map(decodeURIComponent)
-  if (
-    decoded.some(
-      (segment) =>
-        segment === '..' ||
-        segment === '.' ||
-        segment.includes('/') ||
-        segment.includes('\0'),
-    )
-  ) {
+  if (decoded.some((segment) => segment === '..' || segment === '.' || segment.includes('/') || segment.includes('\0'))) {
     throw new Error('Invalid devcontainer path')
   }
   return decoded
 }
 
-const encodeSegment = (segment: string): string =>
-  encodeURIComponent(segment).replaceAll('!', '%21')
+const encodeSegment = (segment: string): string => encodeURIComponent(segment).replaceAll('!', '%21')
 
 export const create = (workspaceFolder: string): string => {
   const windowsPath = /^([a-zA-Z]:)[\\/](.*)$/.exec(workspaceFolder)
   if (!windowsPath && !workspaceFolder.startsWith('/')) {
     throw new Error('Invalid devcontainer workspace folder')
   }
-  const sourceSegments = windowsPath
-    ? [windowsPath[1], ...windowsPath[2].split(/[\\/]/).filter(Boolean)]
-    : workspaceFolder.split('/').filter(Boolean)
-  const sourcePath = `/${sourceSegments
-    .map((segment, index) =>
-      windowsPath && index === 0 ? segment : encodeSegment(segment),
-    )
-    .join('/')}`
+  const sourceSegments = windowsPath ? [windowsPath[1], ...windowsPath[2].split(/[\\/]/).filter(Boolean)] : workspaceFolder.split('/').filter(Boolean)
+  const sourcePath = `/${sourceSegments.map((segment, index) => (windowsPath && index === 0 ? segment : encodeSegment(segment))).join('/')}`
   return `devcontainers://${sourcePath}!`
 }
 
-export const parse = (
-  uri: string,
-): { id: string; path: string; workspaceFolder?: string } => {
+export const parse = (uri: string): { id: string; path: string; workspaceFolder?: string } => {
   const url = new URL(uri)
   if (url.protocol !== 'devcontainers:' || url.host || url.search || url.hash) {
     throw new Error('Invalid devcontainer URI')
@@ -48,9 +31,7 @@ export const parse = (
       throw new Error('Invalid devcontainer workspace folder')
     }
     const drive = /^([a-zA-Z]):$/.exec(source[0])
-    const workspaceFolder = drive
-      ? `${drive[1]}:\\${source.slice(1).join('\\')}`
-      : `/${source.join('/')}`
+    const workspaceFolder = drive ? `${drive[1]}:\\${source.slice(1).join('\\')}` : `/${source.join('/')}`
     const rawPath = url.pathname.slice(separator + 1).replace(/^\//, '')
     const path = decodeSegments(rawPath ? rawPath.split('/') : []).join('/')
     return { id: `workspace:${workspaceFolder}`, path, workspaceFolder }

@@ -1,8 +1,5 @@
 import { expect, jest, test } from '@jest/globals'
-import type {
-  RunProcessOptions,
-  RunProcessResult,
-} from '../src/parts/RunProcess/RunProcess.ts'
+import type { RunProcessOptions, RunProcessResult } from '../src/parts/RunProcess/RunProcess.ts'
 import { createContainerFileSystem } from '../src/parts/ContainerFileSystem/ContainerFileSystem.ts'
 
 const options = {
@@ -14,8 +11,7 @@ const options = {
 const success = { exitCode: 0, stderr: '', stdout: 'content' }
 
 test('bounds simultaneous container file processes and drains queued reads', async () => {
-  const runProcess =
-    jest.fn<(options: RunProcessOptions) => Promise<RunProcessResult>>()
+  const runProcess = jest.fn<(options: RunProcessOptions) => Promise<RunProcessResult>>()
   const run = createContainerFileSystem(runProcess)
   const started: string[] = []
   const pending: ((result: RunProcessResult) => void)[] = []
@@ -48,17 +44,14 @@ test('bounds simultaneous container file processes and drains queued reads', asy
 })
 
 test('failed operations release their capacity for subsequent reads', async () => {
-  const runProcess =
-    jest.fn<(options: RunProcessOptions) => Promise<RunProcessResult>>()
+  const runProcess = jest.fn<(options: RunProcessOptions) => Promise<RunProcessResult>>()
   const run = createContainerFileSystem(runProcess)
   runProcess.mockImplementation(async () => ({
     exitCode: 44,
     stderr: '',
     stdout: '',
   }))
-  const results = await Promise.allSettled(
-    Array.from({ length: 24 }, () => run(options)),
-  )
+  const results = await Promise.allSettled(Array.from({ length: 24 }, () => run(options)))
   expect(results).toHaveLength(24)
   for (const result of results) {
     expect(result).toMatchObject({

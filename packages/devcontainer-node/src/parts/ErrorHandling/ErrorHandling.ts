@@ -26,10 +26,7 @@ export const handleUncaughtExceptionMonitor = (error: any): void => {
   const prettyError = PrettyError.prepare(error)
   Logger.error(
     // @ts-ignore
-    prettyError.codeFrame +
-      '\n' +
-      prettyError.stack +
-      '\n',
+    prettyError.codeFrame + '\n' + prettyError.stack + '\n',
   )
   Process.setExitCode(ExitCode.Error)
 }

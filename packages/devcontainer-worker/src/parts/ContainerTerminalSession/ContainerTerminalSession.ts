@@ -16,17 +16,7 @@ const run = async (session: Session, script: string) => {
   const user = session.remoteUser ? ['--user', session.remoteUser] : []
   await execFileAsync(
     session.containerCli,
-    [
-      'exec',
-      ...user,
-      session.containerId,
-      'sh',
-      '-c',
-      script,
-      'lvce-terminal-session',
-      session.directory,
-      session.token,
-    ],
+    ['exec', ...user, session.containerId, 'sh', '-c', script, 'lvce-terminal-session', session.directory, session.token],
     { timeout: 10_000 },
   )
 }
@@ -34,11 +24,7 @@ const run = async (session: Session, script: string) => {
 export const createSessionManager = (execute = run) => {
   const sessions = new Map<string, Session>()
   const closing = new Map<string, Promise<void>>()
-  const create = async (
-    containerId: string,
-    containerCli: string,
-    remoteUser?: string,
-  ) => {
+  const create = async (containerId: string, containerCli: string, remoteUser?: string) => {
     const token = randomUUID()
     const session: Session = {
       containerCli,
@@ -52,10 +38,7 @@ export const createSessionManager = (execute = run) => {
     return session
   }
 
-  const finishDispose = async (
-    session: Session,
-    token: string,
-  ): Promise<void> => {
+  const finishDispose = async (session: Session, token: string): Promise<void> => {
     try {
       await execute(session, cleanupScript)
     } finally {

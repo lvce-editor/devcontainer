@@ -28,20 +28,8 @@ done`,
   writeFile: 'cat > "$1"',
 }
 
-const runOperation = async (
-  options: Options,
-  runProcess: typeof RunProcess.runProcess,
-): Promise<unknown> => {
-  const {
-    containerCli = 'docker',
-    containerId,
-    content,
-    newPath,
-    operation,
-    path,
-    remoteUser,
-    remoteWorkspaceFolder,
-  } = options
+const runOperation = async (options: Options, runProcess: typeof RunProcess.runProcess): Promise<unknown> => {
+  const { containerCli = 'docker', containerId, content, newPath, operation, path, remoteUser, remoteWorkspaceFolder } = options
   const script = scripts[operation]
   if (!script) {
     throw new Error(`Unsupported container file operation: ${operation}`)
@@ -68,9 +56,7 @@ const runOperation = async (
     throw new Error(result.errorMessage)
   }
   if (result.exitCode !== 0) {
-    const error = new Error(
-      result.stderr || `Container file operation failed (${result.exitCode})`,
-    )
+    const error = new Error(result.stderr || `Container file operation failed (${result.exitCode})`)
     const errorCodes: Record<number, string> = { 44: 'ENOENT', 45: 'EEXIST' }
     Object.assign(error, { code: errorCodes[result.exitCode ?? -1] || 'EIO' })
     throw error
@@ -91,9 +77,7 @@ const runOperation = async (
 // lifecycle commands to proceed independently.
 const maxProcesses = 8
 
-export const createContainerFileSystem = (
-  runProcess: typeof RunProcess.runProcess,
-) => {
+export const createContainerFileSystem = (runProcess: typeof RunProcess.runProcess) => {
   let activeProcesses = 0
   const waiting: (() => void)[] = []
   return async (options: Options): Promise<unknown> => {

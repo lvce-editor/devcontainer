@@ -10,9 +10,7 @@ export default defineConfig({
   testDir: './test',
   timeout: 2_750_000,
   use: {
-    baseURL:
-      process.env.PLAYGROUND_BASE_URL ||
-      'http://127.0.0.1:4173/devcontainer/full-stack/',
+    baseURL: process.env.PLAYGROUND_BASE_URL || 'http://127.0.0.1:4173/devcontainer/full-stack/',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },

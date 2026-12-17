@@ -14,12 +14,7 @@ const exists = async (path: string, statFile: StatFile) => {
     await statFile(path)
     return true
   } catch (error) {
-    if (
-      error &&
-      typeof error === 'object' &&
-      'code' in error &&
-      (error.code === 'ENOENT' || error.code === 'ENOTDIR')
-    ) {
+    if (error && typeof error === 'object' && 'code' in error && (error.code === 'ENOENT' || error.code === 'ENOTDIR')) {
       return false
     }
     throw error
@@ -27,16 +22,10 @@ const exists = async (path: string, statFile: StatFile) => {
 }
 
 const getConfigCandidates = (workspaceFolder: string) => {
-  return [
-    join(workspaceFolder, '.devcontainer', 'devcontainer.json'),
-    join(workspaceFolder, '.devcontainer.json'),
-  ]
+  return [join(workspaceFolder, '.devcontainer', 'devcontainer.json'), join(workspaceFolder, '.devcontainer.json')]
 }
 
-export const detect = async (
-  { workspaceFolder }: { workspaceFolder: string },
-  statFile: StatFile = stat,
-): Promise<DetectResult> => {
+export const detect = async ({ workspaceFolder }: { workspaceFolder: string }, statFile: StatFile = stat): Promise<DetectResult> => {
   for (const configPath of getConfigCandidates(workspaceFolder)) {
     if (await exists(configPath, statFile)) {
       return {

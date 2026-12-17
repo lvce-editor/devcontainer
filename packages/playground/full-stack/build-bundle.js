@@ -27,8 +27,4 @@ await build({
   },
 })
 // Copy the exact CLI package from the lockfile installation, including licenses.
-await cp(
-  `${root}node_modules/@devcontainers/cli`,
-  `${context}/bundle/node_modules/@devcontainers/cli`,
-  { recursive: true },
-)
+await cp(`${root}node_modules/@devcontainers/cli`, `${context}/bundle/node_modules/@devcontainers/cli`, { recursive: true })

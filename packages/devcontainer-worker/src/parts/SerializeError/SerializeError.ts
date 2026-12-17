@@ -7,18 +7,9 @@ export interface ErrorResult {
 export const serializeError = (error: unknown): ErrorResult => {
   if (error && typeof error === 'object') {
     return {
-      errorCode:
-        'code' in error && typeof error.code === 'string'
-          ? error.code
-          : undefined,
-      errorMessage:
-        'message' in error && typeof error.message === 'string'
-          ? error.message
-          : 'Unknown error',
-      errorStack:
-        'stack' in error && typeof error.stack === 'string'
-          ? error.stack
-          : undefined,
+      errorCode: 'code' in error && typeof error.code === 'string' ? error.code : undefined,
+      errorMessage: 'message' in error && typeof error.message === 'string' ? error.message : 'Unknown error',
+      errorStack: 'stack' in error && typeof error.stack === 'string' ? error.stack : undefined,
     }
   }
   if (typeof error === 'string') {

@@ -9,37 +9,19 @@ import { brotliDecompressSync } from 'node:zlib'
 import { root } from '../src/root.ts'
 
 test('the release archive includes a runnable devcontainer CLI', async () => {
-  const directory = await realpath(
-    await mkdtemp(join(tmpdir(), 'devcontainer-archive-')),
-  )
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'devcontainer-archive-')))
   try {
     const archive = await readFile(join(root, 'extension.tar.br'))
     const tarPath = join(directory, 'extension.tar')
     await writeFile(tarPath, brotliDecompressSync(archive))
     execFileSync('tar', ['-xf', tarPath, '-C', directory])
 
-    const require = createRequire(
-      join(directory, 'dist/devcontainerProcess.js'),
-    )
-    const nodePackage = JSON.parse(
-      await readFile(
-        join(root, 'packages/devcontainer-node/package.json'),
-        'utf8',
-      ),
-    )
-    const extensionPackage = JSON.parse(
-      await readFile(join(directory, 'package.json'), 'utf8'),
-    )
-    for (const [name, versionRange] of Object.entries(
-      nodePackage.dependencies,
-    )) {
+    const require = createRequire(join(directory, 'dist/devcontainerProcess.js'))
+    const nodePackage = JSON.parse(await readFile(join(root, 'packages/devcontainer-node/package.json'), 'utf8'))
+    const extensionPackage = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8'))
+    for (const [name, versionRange] of Object.entries(nodePackage.dependencies)) {
       assert.equal(extensionPackage.dependencies[name], versionRange)
-      const dependency = JSON.parse(
-        await readFile(
-          join(directory, 'node_modules', name, 'package.json'),
-          'utf8',
-        ),
-      )
+      const dependency = JSON.parse(await readFile(join(directory, 'node_modules', name, 'package.json'), 'utf8'))
       assert.equal(dependency.name, name)
     }
     const cliPath = require.resolve('@devcontainers/cli/devcontainer.js')

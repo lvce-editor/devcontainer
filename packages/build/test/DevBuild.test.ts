@@ -13,20 +13,11 @@ test('development builds only browser code and runs the Node source directly', a
   try {
     const context = await createDevBuild(directory)
     try {
-      const manifest = JSON.parse(
-        await readFile(join(directory, 'extension.json'), 'utf8'),
-      )
+      const manifest = JSON.parse(await readFile(join(directory, 'extension.json'), 'utf8'))
       const bundle = await readFile(join(directory, manifest.browser), 'utf8')
       assert.ok(bundle.includes('devcontainer.start'))
-      assert.deepEqual((await readdir(directory)).sort(), [
-        'dist',
-        'extension.json',
-        'package.json',
-      ])
-      assert.deepEqual((await readdir(join(directory, 'dist'))).sort(), [
-        'devcontainerMain.js',
-        'devcontainerProcess.js',
-      ])
+      assert.deepEqual((await readdir(directory)).sort(), ['dist', 'extension.json', 'package.json'])
+      assert.deepEqual((await readdir(join(directory, 'dist'))).sort(), ['devcontainerMain.js', 'devcontainerProcess.js'])
       const launcher = join(directory, manifest.rpc[0].url)
       assert.match(await readFile(launcher, 'utf8'), /devcontainerProcess\.ts/)
       const child = fork(launcher, ['--ipc-type=node-forked-process'], {
@@ -42,9 +33,7 @@ test('development builds only browser code and runs the Node source directly', a
         const [message] = await Promise.race([
           once(child, 'message', { signal: AbortSignal.timeout(10_000) }),
           exited.then(() => {
-            throw new Error(
-              `The Node process exited before connecting: ${stderr}`,
-            )
+            throw new Error(`The Node process exited before connecting: ${stderr}`)
           }),
         ])
         assert.equal(message, 'ready', stderr)

@@ -3,9 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { extname, resolve } from 'node:path'
 
-const root = fileURLToPath(
-  new URL('../../../.tmp/playground/', import.meta.url),
-)
+const root = fileURLToPath(new URL('../../../.tmp/playground/', import.meta.url))
 const types = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -14,18 +12,12 @@ const types = {
   '.wasm': 'application/wasm',
 }
 createServer(async (request, response) => {
-  const path = decodeURIComponent(
-    new URL(request.url, 'http://localhost').pathname,
-  )
+  const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
   if (!path.startsWith('/devcontainer/')) {
     response.writeHead(404).end()
     return
   }
-  const file = resolve(
-    root,
-    path.slice('/devcontainer/'.length) +
-      (path.endsWith('/') ? 'index.html' : ''),
-  )
+  const file = resolve(root, path.slice('/devcontainer/'.length) + (path.endsWith('/') ? 'index.html' : ''))
   if (!file.startsWith(root)) {
     response.writeHead(403).end()
     return
@@ -42,6 +34,4 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(404).end('File not found')
   }
-}).listen(4173, '127.0.0.1', () =>
-  console.log('http://127.0.0.1:4173/devcontainer/'),
-)
+}).listen(4173, '127.0.0.1', () => console.log('http://127.0.0.1:4173/devcontainer/'))

@@ -17,11 +17,7 @@ interface CreateOptions {
   readonly output: string
 }
 
-const createOptions = ({
-  external = ['electron', 'execa', 'ws', 'debug'],
-  input,
-  output,
-}: CreateOptions): BundleOptions => ({
+const createOptions = ({ external = ['electron', 'execa', 'ws', 'debug'], input, output }: CreateOptions): BundleOptions => ({
   input,
   preserveEntrySignatures: 'strict',
   treeshake: {
@@ -58,29 +54,20 @@ const bundle = async (options: BundleOptions): Promise<void> => {
 export const bundleJs = async (): Promise<void> => {
   await bundle(
     createOptions({
-      input: join(
-        root,
-        'packages/devcontainer-worker/src/devcontainerWorkerMain.ts',
-      ),
+      input: join(root, 'packages/devcontainer-worker/src/devcontainerWorkerMain.ts'),
       output: join(root, '.tmp/dist/dist/devcontainerWorkerMain.js'),
     }),
   )
   await bundle(
     createOptions({
-      input: join(
-        root,
-        'packages/devcontainer-worker/src/devcontainerWorkerModule.ts',
-      ),
+      input: join(root, 'packages/devcontainer-worker/src/devcontainerWorkerModule.ts'),
       output: join(root, '.tmp/dist/dist/devcontainerWorkerModule.js'),
     }),
   )
   await bundle(
     createOptions({
       external: ['electron', 'execa', 'debug'],
-      input: join(
-        root,
-        'packages/devcontainer-worker/src/devcontainerProcess.ts',
-      ),
+      input: join(root, 'packages/devcontainer-worker/src/devcontainerProcess.ts'),
       output: join(root, '.tmp/dist/dist/devcontainerProcess.js'),
     }),
   )
@@ -88,10 +75,7 @@ export const bundleJs = async (): Promise<void> => {
     createOptions({
       // Run by the Apple container wrapper script, next to the bundle of
       // packages/devcontainer-node/src/parts/AppleContainer/AppleContainer.ts.
-      input: join(
-        root,
-        'packages/devcontainer-node/src/containerWrapperMain.ts',
-      ),
+      input: join(root, 'packages/devcontainer-node/src/containerWrapperMain.ts'),
       output: join(root, '.tmp/dist/dist/containerWrapperMain.js'),
     }),
   )

@@ -24,11 +24,7 @@ const waitFor = async (predicate: () => boolean): Promise<void> => {
 
 afterEach(async () => {
   LifecycleCommands.dispose()
-  await Promise.all(
-    directories
-      .splice(0)
-      .map((path) => rm(path, { force: true, recursive: true })),
-  )
+  await Promise.all(directories.splice(0).map((path) => rm(path, { force: true, recursive: true })))
 })
 
 test('persistent hooks stream bounded logs without blocking or launching twice', async () => {
@@ -38,24 +34,12 @@ test('persistent hooks stream bounded logs without blocking or launching twice',
     process.stdout.write('ready');
     setInterval(() => {}, 1000);
   `)
-  await LifecycleCommands.start(
-    '/workspace',
-    'container',
-    path,
-    '/tools/docker',
-  )
-  await waitFor(() =>
-    LifecycleCommands.getProgress('/workspace').output.endsWith('ready'),
-  )
+  await LifecycleCommands.start('/workspace', 'container', path, '/tools/docker')
+  await waitFor(() => LifecycleCommands.getProgress('/workspace').output.endsWith('ready'))
   const before = LifecycleCommands.getProgress('/workspace')
   expect(before.running).toBe(true)
   expect(before.output).toHaveLength(1024 * 1024)
-  await LifecycleCommands.start(
-    '/workspace',
-    'container',
-    path,
-    '/tools/docker',
-  )
+  await LifecycleCommands.start('/workspace', 'container', path, '/tools/docker')
   expect(LifecycleCommands.getProgress('/workspace')).toEqual(before)
   LifecycleCommands.remove('container')
   expect(LifecycleCommands.getProgress('/workspace')).toEqual({
@@ -70,29 +54,15 @@ test('deferred failures retain diagnostics and allow another operation', async (
     console.error('postStartCommand failed');
     process.exitCode = 7;
   `)
-  await LifecycleCommands.start(
-    '/workspace',
-    'container',
-    path,
-    '/tools/docker',
-  )
+  await LifecycleCommands.start('/workspace', 'container', path, '/tools/docker')
   await waitFor(() => !LifecycleCommands.getProgress('/workspace').running)
   const result = LifecycleCommands.getProgress('/workspace')
   expect(result.errorMessage).toContain('exit code 7')
   expect(result.output).toContain('postStartCommand failed')
   expect(result.output).toContain('run-user-commands')
   expect(result.output).toContain('/tools/docker')
-  await LifecycleCommands.start(
-    '/workspace',
-    'container',
-    await fixture(`console.log('repaired')`),
-    '/tools/docker',
-  )
+  await LifecycleCommands.start('/workspace', 'container', await fixture(`console.log('repaired')`), '/tools/docker')
   await waitFor(() => !LifecycleCommands.getProgress('/workspace').running)
-  expect(
-    LifecycleCommands.getProgress('/workspace').errorMessage,
-  ).toBeUndefined()
-  expect(LifecycleCommands.getProgress('/workspace').output).toContain(
-    'repaired',
-  )
+  expect(LifecycleCommands.getProgress('/workspace').errorMessage).toBeUndefined()
+  expect(LifecycleCommands.getProgress('/workspace').output).toContain('repaired')
 })

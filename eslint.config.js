@@ -17,10 +17,7 @@ export default defineConfig([
   {
     files: ['.devcontainer/devcontainer.json'],
     rules: {
-      'devcontainer/allowed-image': [
-        'error',
-        { allowedImages: ['mcr.microsoft.com/devcontainers/javascript-node:26'] },
-      ],
+      'devcontainer/allowed-image': ['error', { allowedImages: ['mcr.microsoft.com/devcontainers/javascript-node:26'] }],
     },
   },
   {

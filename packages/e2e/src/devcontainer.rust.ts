@@ -3,16 +3,7 @@ import { verifyDevContainer } from '../helpers/testDevContainer.ts'
 
 export const name = 'devcontainer.rust'
 
-export const test: Test = async ({
-  Command,
-  Devcontainer,
-  Editor,
-  expect,
-  Explorer,
-  FileSystem,
-  Locator,
-  Settings,
-}) => {
+export const test: Test = async ({ Command, Devcontainer, Editor, expect, Explorer, FileSystem, Locator, Settings }) => {
   await verifyDevContainer(
     {
       Command,
@@ -26,10 +17,7 @@ export const test: Test = async ({
     },
     {
       fixture: 'rust',
-      runtimeArgs: [
-        '-c',
-        'rustc src/main.rs -o /tmp/devcontainer-e2e-rust && /tmp/devcontainer-e2e-rust',
-      ],
+      runtimeArgs: ['-c', 'rustc src/main.rs -o /tmp/devcontainer-e2e-rust && /tmp/devcontainer-e2e-rust'],
       runtimeCommand: 'sh',
       runtimeOutput: /^rust workspace fixture\s*$/,
     },

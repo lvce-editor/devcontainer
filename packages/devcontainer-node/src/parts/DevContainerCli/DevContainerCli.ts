@@ -71,9 +71,7 @@ export const setDockerPath = (path: string): void => {
   dockerPath = path
 }
 
-const isErrorResult = (
-  result: RunProcess.RunProcessResult,
-): result is ErrorResult => {
+const isErrorResult = (result: RunProcess.RunProcessResult): result is ErrorResult => {
   return 'errorMessage' in result
 }
 
@@ -83,25 +81,11 @@ export const getDevcontainerCliPath = () => {
   return require.resolve('@devcontainers/cli/devcontainer.js')
 }
 
-export const getCliReadConfigurationArgs = ({
-  containerCli = dockerPath,
-  workspaceFolder,
-}: WorkspaceOptions) => {
-  return [
-    'read-configuration',
-    '--workspace-folder',
-    workspaceFolder,
-    '--docker-path',
-    AppleContainer.resolveContainerCli(containerCli),
-  ]
+export const getCliReadConfigurationArgs = ({ containerCli = dockerPath, workspaceFolder }: WorkspaceOptions) => {
+  return ['read-configuration', '--workspace-folder', workspaceFolder, '--docker-path', AppleContainer.resolveContainerCli(containerCli)]
 }
 
-export const getCliUpArgs = ({
-  containerCli = dockerPath,
-  overrideConfig,
-  skipNonBlockingCommands = false,
-  workspaceFolder,
-}: CliUpOptions) => {
+export const getCliUpArgs = ({ containerCli = dockerPath, overrideConfig, skipNonBlockingCommands = false, workspaceFolder }: CliUpOptions) => {
   return [
     'up',
     ...(skipNonBlockingCommands ? ['--skip-non-blocking-commands'] : []),
@@ -119,34 +103,15 @@ export const getCliUpArgs = ({
   ]
 }
 
-export const getDefaultWaitForOverride = (
-  configuration: unknown,
-): Record<string, unknown> | undefined => {
-  if (
-    !configuration ||
-    typeof configuration !== 'object' ||
-    Object.hasOwn(configuration, 'waitFor')
-  ) {
+export const getDefaultWaitForOverride = (configuration: unknown): Record<string, unknown> | undefined => {
+  if (!configuration || typeof configuration !== 'object' || Object.hasOwn(configuration, 'waitFor')) {
     return undefined
   }
   return { ...configuration, waitFor: 'postCreateCommand' }
 }
 
-export const getCliExecArgs = ({
-  args = [],
-  command,
-  containerCli = dockerPath,
-  workspaceFolder,
-}: ExecOptions) => {
-  return [
-    'exec',
-    '--workspace-folder',
-    workspaceFolder,
-    '--docker-path',
-    AppleContainer.resolveContainerCli(containerCli),
-    command,
-    ...args,
-  ]
+export const getCliExecArgs = ({ args = [], command, containerCli = dockerPath, workspaceFolder }: ExecOptions) => {
+  return ['exec', '--workspace-folder', workspaceFolder, '--docker-path', AppleContainer.resolveContainerCli(containerCli), command, ...args]
 }
 
 export const getDockerStopArgs = ({ containerId }: ContainerOptions) => {
@@ -157,11 +122,7 @@ export const getDockerRemoveArgs = ({ containerId }: ContainerOptions) => {
   return ['rm', '-f', containerId]
 }
 
-const toCliError = (
-  commandName: string,
-  result: RunProcess.RunProcessResult,
-  containerCli: string,
-): CliCommandError => {
+const toCliError = (commandName: string, result: RunProcess.RunProcessResult, containerCli: string): CliCommandError => {
   if (isErrorResult(result)) {
     return {
       ...result,
@@ -169,21 +130,12 @@ const toCliError = (
       ok: false,
     }
   }
-  const { errorCode, errorMessage, ...details } = CliError.getCliError(
-    result.stdout,
-    result.stderr,
-    containerCli,
-  )
+  const { errorCode, errorMessage, ...details } = CliError.getCliError(result.stdout, result.stderr, containerCli)
   return {
     ...details,
     commandName,
     errorCode,
-    errorMessage: [
-      `${commandName} failed with exit code ${result.exitCode}`,
-      errorMessage,
-    ]
-      .filter(Boolean)
-      .join('\n'),
+    errorMessage: [`${commandName} failed with exit code ${result.exitCode}`, errorMessage].filter(Boolean).join('\n'),
     errorStack: undefined,
     exitCode: result.exitCode,
     ok: false,
@@ -243,11 +195,7 @@ const runDevcontainerCli = async (
   }
 }
 
-const runDevcontainerCommand = async (
-  commandName: string,
-  args: readonly string[],
-  containerCli = dockerPath,
-): Promise<CliCommandResult> => {
+const runDevcontainerCommand = async (commandName: string, args: readonly string[], containerCli = dockerPath): Promise<CliCommandResult> => {
   const result = await RunProcess.runProcess({
     args,
     command: process.execPath,
@@ -271,11 +219,7 @@ const runDevcontainerCommand = async (
   }
 }
 
-const runDocker = async (
-  commandName: string,
-  args: readonly string[],
-  containerCli = dockerPath,
-): Promise<DockerCommandResult> => {
+const runDocker = async (commandName: string, args: readonly string[], containerCli = dockerPath): Promise<DockerCommandResult> => {
   const result = await RunProcess.runProcess({
     args,
     command: AppleContainer.resolveContainerCli(containerCli),
@@ -301,17 +245,10 @@ export const cliReadConfiguration = (options: WorkspaceOptions) => {
   )
 }
 
-export const cliUp = async (
-  options: WorkspaceOptions,
-): Promise<CliCommandResult> => {
+export const cliUp = async (options: WorkspaceOptions): Promise<CliCommandResult> => {
   const configurationResult = await cliReadConfiguration(options)
-  const configuration = (
-    configurationResult.json as { configuration?: unknown } | undefined
-  )?.configuration
-  const unsupportedError = AppleContainer.getUnsupportedConfigurationError(
-    options.containerCli ?? dockerPath,
-    configuration,
-  )
+  const configuration = (configurationResult.json as { configuration?: unknown } | undefined)?.configuration
+  const unsupportedError = AppleContainer.getUnsupportedConfigurationError(options.containerCli ?? dockerPath, configuration)
   if (unsupportedError) {
     return {
       commandName: 'DevContainerNode.cliUp',
@@ -321,22 +258,15 @@ export const cliUp = async (
       ok: false,
     }
   }
-  const hasExplicitWaitFor =
-    configuration !== null &&
-    typeof configuration === 'object' &&
-    Object.hasOwn(configuration, 'waitFor')
-  const waitForOverride = configurationResult.ok
-    ? getDefaultWaitForOverride(configuration)
-    : undefined
+  const hasExplicitWaitFor = configuration !== null && typeof configuration === 'object' && Object.hasOwn(configuration, 'waitFor')
+  const waitForOverride = configurationResult.ok ? getDefaultWaitForOverride(configuration) : undefined
   const skipNonBlockingCommands = hasExplicitWaitFor || Boolean(waitForOverride)
   let overrideConfigDirectory: string | undefined
   let result: CliCommandResult
   try {
     let overrideConfig: string | undefined
     if (waitForOverride) {
-      overrideConfigDirectory = await mkdtemp(
-        join(tmpdir(), 'lvce-devcontainer-up-'),
-      )
+      overrideConfigDirectory = await mkdtemp(join(tmpdir(), 'lvce-devcontainer-up-'))
       overrideConfig = join(overrideConfigDirectory, 'devcontainer.json')
       await writeFile(overrideConfig, JSON.stringify(waitForOverride))
     }
@@ -375,12 +305,7 @@ export const cliUp = async (
     })
     if (skipNonBlockingCommands) {
       setupErrorCode = 'DEVCONTAINER_LIFECYCLE_ERROR'
-      await LifecycleCommands.start(
-        options.workspaceFolder,
-        json.containerId,
-        getDevcontainerCliPath(),
-        options.containerCli ?? dockerPath,
-      )
+      await LifecycleCommands.start(options.workspaceFolder, json.containerId, getDevcontainerCliPath(), options.containerCli ?? dockerPath)
     }
     return result
   } catch (error) {
@@ -411,51 +336,30 @@ export const disposeForwardPorts = () => {
 export const getLifecycleProgress = LifecycleCommands.getProgress
 
 export const cliExec = (options: ExecOptions) => {
-  return runDevcontainerCommand(
-    'DevContainerNode.cliExec',
-    [getDevcontainerCliPath(), ...getCliExecArgs(options)],
-    options.containerCli,
-  )
+  return runDevcontainerCommand('DevContainerNode.cliExec', [getDevcontainerCliPath(), ...getCliExecArgs(options)], options.containerCli)
 }
 
 export const dockerStopContainer = async (options: ContainerOptions) => {
   LifecycleCommands.remove(options.containerId)
   await ForwardPorts.remove(options.containerId)
-  return runDocker(
-    'DevContainerNode.dockerStopContainer',
-    getDockerStopArgs(options),
-    options.containerCli,
-  )
+  return runDocker('DevContainerNode.dockerStopContainer', getDockerStopArgs(options), options.containerCli)
 }
 
 export const dockerRemoveContainer = async (options: ContainerOptions) => {
   LifecycleCommands.remove(options.containerId)
   await ForwardPorts.remove(options.containerId)
-  return runDocker(
-    'DevContainerNode.dockerRemoveContainer',
-    getDockerRemoveArgs(options),
-    options.containerCli,
-  )
+  return runDocker('DevContainerNode.dockerRemoveContainer', getDockerRemoveArgs(options), options.containerCli)
 }
 
-export const containerFileSystem = (
-  options: Parameters<typeof ContainerFileSystem.run>[0],
-) => {
+export const containerFileSystem = (options: Parameters<typeof ContainerFileSystem.run>[0]) => {
   return ContainerFileSystem.run({
     ...options,
     containerCli: options.containerCli ?? dockerPath,
   })
 }
 
-export const dockerInspectContainer = async ({
-  containerCli = dockerPath,
-  containerId,
-}: ContainerOptions) => {
-  const result = await runDocker(
-    'DevContainerNode.dockerInspectContainer',
-    ['inspect', '--format', '{{.State.Running}}', containerId],
-    containerCli,
-  )
+export const dockerInspectContainer = async ({ containerCli = dockerPath, containerId }: ContainerOptions) => {
+  const result = await runDocker('DevContainerNode.dockerInspectContainer', ['inspect', '--format', '{{.State.Running}}', containerId], containerCli)
   if (!result.ok) {
     throw new Error(result.errorMessage)
   }

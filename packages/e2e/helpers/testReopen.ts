@@ -14,28 +14,19 @@ export const verifyReopen = async (
     Main,
     QuickPick,
     Settings,
+    Workspace,
   }: Pick<
     Parameters<Test>[0],
-    | 'Command'
-    | 'Devcontainer'
-    | 'Editor'
-    | 'Explorer'
-    | 'FileSystem'
-    | 'Locator'
-    | 'Main'
-    | 'QuickPick'
-    | 'Settings'
-    | 'expect'
+    'Command' | 'Devcontainer' | 'Editor' | 'Explorer' | 'FileSystem' | 'Locator' | 'Main' | 'QuickPick' | 'Settings' | 'expect'
   >,
   containerCli?: string,
   label = 'Dev Containers: Reopen in Container',
 ): Promise<void> => {
   const localUri = await getWorkspaceUri({ Command }, 'reopen')
-  await Command.execute('Workspace.setUri', localUri)
+  await Workspace.setUri(localUri)
   const hostFile = Locator('.Explorer .TreeItem[aria-label="host-only.txt"]')
   await expect(hostFile).toBeVisible()
-  if (containerCli)
-    await Settings.update({ 'devcontainer.containerCli': containerCli })
+  if (containerCli) await Settings.update({ 'devcontainer.containerCli': containerCli })
   try {
     await QuickPick.open()
     await QuickPick.setValue(`>${label}`)
@@ -47,9 +38,7 @@ export const verifyReopen = async (
     // Older progress lines may be outside the virtualized Output viewport.
     await expect(output).toContainText('Waiting for progress acceptance')
     if ((await Command.execute('Workspace.getUri')) !== localUri) {
-      throw new Error(
-        'Build progress must be visible before reopening completes',
-      )
+      throw new Error('Build progress must be visible before reopening completes')
     }
     await FileSystem.writeFile(`${localUri}/.progress-release`, '')
     const workspaceUri = await waitForContainerWorkspace({ Command })
@@ -59,15 +48,10 @@ export const verifyReopen = async (
       await Settings.update({ 'devcontainer.containerCli': 'docker' })
     }
     // This directory and file were created by the Dockerfile, outside the bind mount.
-    const containerFile = Locator(
-      '.Explorer .TreeItem[aria-label="container-only.txt"]',
-    )
+    const containerFile = Locator('.Explorer .TreeItem[aria-label="container-only.txt"]')
     await expect(containerFile).toBeVisible()
     await expect(hostFile).toHaveCount(0)
-    const blob = await Command.execute(
-      'FileSystem.getBlob',
-      `${workspaceUri}/binary.bin`,
-    )
+    const blob = await Command.execute('FileSystem.getBlob', `${workspaceUri}/binary.bin`)
     const bytes = new Uint8Array(await blob.arrayBuffer())
     if (bytes.join(',') !== '0,255,128,65') {
       throw new Error('Container file reads did not preserve binary bytes')
@@ -77,37 +61,21 @@ export const verifyReopen = async (
     await Editor.shouldHaveText('built inside the devcontainer\n')
     await Editor.setText('edited through the container workspace — ✓\n')
     await Main.save()
-    await Devcontainer.shouldHaveExecOutput(
-      'cat',
-      ['/container-workspace/container-only.txt'],
-      'edited through the container workspace — ✓\n',
-    )
-    await FileSystem.writeFile(
-      `${workspaceUri}/new file.txt`,
-      'created remotely\n',
-    )
-    await Devcontainer.shouldHaveExecOutput(
-      'cat',
-      ['/container-workspace/new file.txt'],
-      'created remotely\n',
-    )
+    await Devcontainer.shouldHaveExecOutput('cat', ['/container-workspace/container-only.txt'], 'edited through the container workspace — ✓\n')
+    await FileSystem.writeFile(`${workspaceUri}/new file.txt`, 'created remotely\n')
+    await Devcontainer.shouldHaveExecOutput('cat', ['/container-workspace/new file.txt'], 'created remotely\n')
     await Explorer.refresh()
     const newFile = Locator('.Explorer .TreeItem[aria-label="new file.txt"]')
     await expect(newFile).toBeVisible()
     // Lifecycle commands must still target the original local configuration.
     await Devcontainer.stop()
-    await Devcontainer.shouldFailToExec(
-      'cat',
-      ['container-only.txt'],
-      'DEVCONTAINER_NOT_RUNNING',
-    )
+    await Devcontainer.shouldFailToExec('cat', ['container-only.txt'], 'DEVCONTAINER_NOT_RUNNING')
   } finally {
     try {
-      await Command.execute('Workspace.setUri', localUri)
+      await Workspace.setUri(localUri)
       await Devcontainer.remove()
     } finally {
-      if (containerCli)
-        await Settings.update({ 'devcontainer.containerCli': 'docker' })
+      if (containerCli) await Settings.update({ 'devcontainer.containerCli': 'docker' })
     }
   }
 }

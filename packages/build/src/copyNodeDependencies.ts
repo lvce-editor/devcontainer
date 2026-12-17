@@ -18,21 +18,9 @@ const collectPaths = (dependency: Dependency, paths: Set<string>): void => {
 }
 
 export const copyNodeDependencies = async (dist: string): Promise<void> => {
-  const { stdout } = await execa(
-    'npm',
-    [
-      'ls',
-      '--workspace=packages/devcontainer-node',
-      '--omit=dev',
-      '--all',
-      '--json',
-      '--long',
-    ],
-    { cwd: root },
-  )
+  const { stdout } = await execa('npm', ['ls', '--workspace=packages/devcontainer-node', '--omit=dev', '--all', '--json', '--long'], { cwd: root })
   const tree = JSON.parse(stdout)
-  const dependencies =
-    tree.dependencies['@lvce-editor/devcontainer-node'].dependencies
+  const dependencies = tree.dependencies['@lvce-editor/devcontainer-node'].dependencies
   const paths = new Set<string>()
   for (const dependency of Object.values(dependencies) as Dependency[]) {
     collectPaths(dependency, paths)

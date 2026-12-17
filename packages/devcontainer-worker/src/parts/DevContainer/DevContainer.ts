@@ -4,16 +4,7 @@ import * as DevContainerNodeClient from '../DevContainerNodeClient/DevContainerN
 import * as DevContainerState from '../DevContainerState/DevContainerState.ts'
 import * as WorkspaceFolder from '../WorkspaceFolder/WorkspaceFolder.ts'
 
-export const {
-  detect,
-  exec,
-  getState,
-  openWorkspace,
-  readConfiguration,
-  remove,
-  stop,
-  up,
-} = createDevContainer({
+export const { detect, exec, getState, openWorkspace, readConfiguration, remove, stop, up } = createDevContainer({
   DevContainerConfig,
   DevContainerNodeClient: {
     cliExec: DevContainerNodeClient.cliExec,

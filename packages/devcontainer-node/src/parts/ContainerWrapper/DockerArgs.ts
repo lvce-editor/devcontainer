@@ -5,10 +5,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 /** A Docker CLI option: its names, the first one canonical, and whether it takes a value. */
-export interface IOptionSpec<
-  Name extends string = string,
-  Value extends boolean = boolean,
-> {
+export interface IOptionSpec<Name extends string = string, Value extends boolean = boolean> {
   readonly names: readonly Name[]
   readonly value: Value
 }
@@ -30,9 +27,7 @@ export interface IParsedArgs {
 export class UsageError extends Error {}
 
 /** Creates the specs of options that take a value, with an option's aliases in an array. */
-export function valueOptions<const Name extends string>(
-  ...names: (Name | readonly Name[])[]
-): IOptionSpec<Name, true>[] {
+export function valueOptions<const Name extends string>(...names: (Name | readonly Name[])[]): IOptionSpec<Name, true>[] {
   return names.map((name) => ({
     names: typeof name === 'string' ? [name] : name,
     value: true,
@@ -40,9 +35,7 @@ export function valueOptions<const Name extends string>(
 }
 
 /** Creates the specs of boolean options, with an option's aliases in an array. */
-export function flagOptions<const Name extends string>(
-  ...names: (Name | readonly Name[])[]
-): IOptionSpec<Name, false>[] {
+export function flagOptions<const Name extends string>(...names: (Name | readonly Name[])[]): IOptionSpec<Name, false>[] {
   return names.map((name) => ({
     names: typeof name === 'string' ? [name] : name,
     value: false,
@@ -54,11 +47,7 @@ export function flagOptions<const Name extends string>(
  * and `--` ending the options. With `interspersed` false, the first positional ends the options, as for the image of
  * `docker run`, whose following arguments are the container's command.
  */
-export function parseArgs(
-  args: readonly string[],
-  specs: readonly IOptionSpec[],
-  interspersed = true,
-): IParsedArgs {
+export function parseArgs(args: readonly string[], specs: readonly IOptionSpec[], interspersed = true): IParsedArgs {
   const byName = new Map<string, IOptionSpec>()
   for (const spec of specs) {
     for (const name of spec.names) {
@@ -113,9 +102,7 @@ export function parseArgs(
         }
         if (!value) {
           if (i + 1 >= args.length) {
-            throw new UsageError(
-              `flag needs an argument: '${arg[j]}' in ${arg}`,
-            )
+            throw new UsageError(`flag needs an argument: '${arg[j]}' in ${arg}`)
           }
           value = args[++i]
         }
@@ -135,16 +122,11 @@ export function parseArgs(
 
 /** The values of an option, in order. */
 export function getValues(parsed: IParsedArgs, name: string): string[] {
-  return parsed.options
-    .filter((option) => option.name === name && option.value !== undefined)
-    .map((option) => option.value!)
+  return parsed.options.filter((option) => option.name === name && option.value !== undefined).map((option) => option.value!)
 }
 
 /** The last value of an option. */
-export function getValue(
-  parsed: IParsedArgs,
-  name: string,
-): string | undefined {
+export function getValue(parsed: IParsedArgs, name: string): string | undefined {
   const values = getValues(parsed, name)
   return values.length ? values[values.length - 1] : undefined
 }
@@ -154,11 +136,7 @@ export function getValue(
  * `--rm=false` after `--rm`. Options with values keep every occurrence.
  */
 export function withLastFlags(parsed: IParsedArgs): readonly IParsedOption[] {
-  return parsed.options.filter(
-    (option, i) =>
-      !option.flag ||
-      !parsed.options.some((later, j) => j > i && later.name === option.name),
-  )
+  return parsed.options.filter((option, i) => !option.flag || !parsed.options.some((later, j) => j > i && later.name === option.name))
 }
 
 /** Whether a boolean option with this value is set, considering an explicit `=false`. */

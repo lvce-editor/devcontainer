@@ -2,14 +2,8 @@
 // Dev Containers CLI and the container commands of this extension. See
 // parts/ContainerWrapper and parts/AppleContainer.
 import { cpus, totalmem } from 'node:os'
-import {
-  findContainerExecutable,
-  NodeAppleContainerCli,
-} from './parts/ContainerWrapper/AppleContainerCli.ts'
-import {
-  containerWrapperName,
-  runContainerWrapper,
-} from './parts/ContainerWrapper/ContainerWrapper.ts'
+import { findContainerExecutable, NodeAppleContainerCli } from './parts/ContainerWrapper/AppleContainerCli.ts'
+import { containerWrapperName, runContainerWrapper } from './parts/ContainerWrapper/ContainerWrapper.ts'
 import { containerPathEnvironmentVariable } from './parts/ContainerWrapper/ContainerWrapperLaunch.ts'
 
 const main = async (): Promise<number> => {
@@ -20,14 +14,10 @@ const main = async (): Promise<number> => {
   }
   // Without Apple's CLI, running it fails like a missing executable, naming
   // the configured one, and `-v` still reports the wrapper's version.
-  const executable =
-    (await findContainerExecutable(process.env)) ??
-    process.env[containerPathEnvironmentVariable] ??
-    'container'
+  const executable = (await findContainerExecutable(process.env)) ?? process.env[containerPathEnvironmentVariable] ?? 'container'
   return runContainerWrapper(process.argv.slice(2), {
     cli: new NodeAppleContainerCli(executable),
-    delay: (milliseconds) =>
-      new Promise((resolve) => setTimeout(resolve, milliseconds)),
+    delay: (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
     now: () => Date.now(),
     resources: {
       architecture: process.arch === 'x64' ? 'amd64' : process.arch,
@@ -42,8 +32,6 @@ const main = async (): Promise<number> => {
 try {
   process.exitCode = await main()
 } catch (error) {
-  process.stderr.write(
-    `${containerWrapperName}: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
-  )
+  process.stderr.write(`${containerWrapperName}: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`)
   process.exitCode = 1
 }

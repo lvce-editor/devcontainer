@@ -38,18 +38,10 @@ export const devContainersCliConditions = {
 } as const satisfies Record<DockerCondition, boolean>
 
 type UnmetCondition = {
-  [
-    Condition in DockerCondition
-  ]: (typeof devContainersCliConditions)[Condition] extends false
-    ? Condition
-    : never
+  [Condition in DockerCondition]: (typeof devContainersCliConditions)[Condition] extends false ? Condition : never
 }[DockerCondition]
 
-type IsSent<Key extends string> = [
-  Extract<DockerConditionsOf<Key>, UnmetCondition>,
-] extends [never]
-  ? true
-  : false
+type IsSent<Key extends string> = [Extract<DockerConditionsOf<Key>, UnmetCondition>] extends [never] ? true : false
 
 /** The commands, options and values of `DockerConditions` that the Dev Containers CLI never sends to the wrapper. */
 export type DevContainersCliUnsentKey = {
@@ -62,15 +54,10 @@ export type DevContainersCliCommand = {
 }[DockerCommand]
 
 type SentOptionName<Command extends DockerCommand> = {
-  [Name in DockerOptionName<Command>]: IsSent<`${Command} ${Name}`> extends true
-    ? Name
-    : never
+  [Name in DockerOptionName<Command>]: IsSent<`${Command} ${Name}`> extends true ? Name : never
 }[DockerOptionName<Command>]
 
-type SpecName<
-  Specs,
-  Value extends boolean,
-> = Specs extends readonly (infer Spec)[]
+type SpecName<Specs, Value extends boolean> = Specs extends readonly (infer Spec)[]
   ? Spec extends IOptionSpec<infer Name, Value>
     ? Name
     : never
@@ -98,43 +85,26 @@ type OptionProblem<Command extends DockerCommand, Specs> = {
  * Declares the option specs that the wrapper parses a command of the Dev Containers CLI with. Fails to compile, naming the
  * option, when they don't parse an option that the CLI sends to the wrapper as the CLI passes it.
  */
-export function devContainersCliOptions<
-  Command extends DevContainersCliCommand,
-  const Specs extends readonly IOptionSpec[],
->(
+export function devContainersCliOptions<Command extends DevContainersCliCommand, const Specs extends readonly IOptionSpec[]>(
   _command: Command,
-  specs: Specs &
-    ([OptionProblem<Command, Specs>] extends [never]
-      ? unknown
-      : { readonly devContainersCliOption: OptionProblem<Command, Specs> }),
+  specs: Specs & ([OptionProblem<Command, Specs>] extends [never] ? unknown : { readonly devContainersCliOption: OptionProblem<Command, Specs> }),
 ): Specs {
   return specs
 }
 
 /** The wrapper's command of a command of the Dev Containers CLI, its first word, e.g. `buildx`. `-v` is a global option. */
-type WrapperCommand<Command extends string> = Command extends '-v'
-  ? never
-  : Command extends `${infer First} ${string}`
-    ? First
-    : Command
+type WrapperCommand<Command extends string> = Command extends '-v' ? never : Command extends `${infer First} ${string}` ? First : Command
 
 /**
  * Declares the wrapper's commands. Fails to compile, naming the command, when they leave out a command that the Dev
  * Containers CLI sends to the wrapper.
  */
-export function devContainersCliCommands<
-  const Commands extends Readonly<Record<string, unknown>>,
->(
+export function devContainersCliCommands<const Commands extends Readonly<Record<string, unknown>>>(
   commands: Commands &
-    ([
-      Exclude<WrapperCommand<DevContainersCliCommand>, keyof Commands>,
-    ] extends [never]
+    ([Exclude<WrapperCommand<DevContainersCliCommand>, keyof Commands>] extends [never]
       ? unknown
       : {
-          readonly devContainersCliCommand: Exclude<
-            WrapperCommand<DevContainersCliCommand>,
-            keyof Commands
-          >
+          readonly devContainersCliCommand: Exclude<WrapperCommand<DevContainersCliCommand>, keyof Commands>
         }),
 ): Commands {
   return commands

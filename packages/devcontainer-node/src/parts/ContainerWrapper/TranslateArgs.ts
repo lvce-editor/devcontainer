@@ -5,16 +5,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { devContainersCliOptions } from './DevContainersCli.ts'
-import {
-  flagOptions,
-  getValue,
-  hasFlag,
-  isFlagSet,
-  parseArgs,
-  UsageError,
-  valueOptions,
-  withLastFlags,
-} from './DockerArgs.ts'
+import { flagOptions, getValue, hasFlag, isFlagSet, parseArgs, UsageError, valueOptions, withLastFlags } from './DockerArgs.ts'
 
 /** Resources of the host that new containers get a share of, see {@link getDefaultResources}. */
 export interface IHostResources {
@@ -164,23 +155,10 @@ const sameRunOptions = new Set([
 ])
 
 /** Boolean options that Apple's CLI takes with the same name and meaning. */
-const sameRunFlags = new Set([
-  '--init',
-  '--read-only',
-  '--rm',
-  '--interactive',
-  '--tty',
-  '--detach',
-])
+const sameRunFlags = new Set(['--init', '--read-only', '--rm', '--interactive', '--tty', '--detach'])
 
 /** Options that the wrapper handles itself or that have no effect for it. */
-const consumedRunOptions = new Set([
-  '--attach',
-  '--sig-proxy',
-  '--quiet',
-  '--disable-content-trust',
-  '--detach-keys',
-])
+const consumedRunOptions = new Set(['--attach', '--sig-proxy', '--quiet', '--disable-content-trust', '--detach-keys'])
 
 /** Options that would silently change what runs, so they fail rather than being left out. */
 const unsupportedRunOptions = new Set(['--volumes-from', '--link', '--gpus'])
@@ -194,10 +172,7 @@ export function getDefaultResources(host: IHostResources): {
   readonly memory: string
   readonly cpus: string
 } {
-  const gibibytes = Math.min(
-    8,
-    Math.max(2, Math.floor(host.memoryBytes / 4 / 2 ** 30)),
-  )
+  const gibibytes = Math.min(8, Math.max(2, Math.floor(host.memoryBytes / 4 / 2 ** 30)))
   return { memory: `${gibibytes}G`, cpus: String(Math.max(1, host.cpus)) }
 }
 
@@ -239,49 +214,20 @@ export function toAppleMount(mount: string): {
   const fields = splitMountFields(mount)
     .filter((field) => {
       const key = field.split('=')[0].trim().toLowerCase()
-      if (
-        [
-          'type',
-          'source',
-          'src',
-          'target',
-          'dst',
-          'destination',
-          'readonly',
-          'ro',
-        ].includes(key)
-      ) {
+      if (['type', 'source', 'src', 'target', 'dst', 'destination', 'readonly', 'ro'].includes(key)) {
         return true
       }
       // Leaving these out would mount other content, e.g. a whole volume rather than its subfolder.
-      if (
-        [
-          'volume-subpath',
-          'image-subpath',
-          'volume-driver',
-          'volume-opt',
-        ].includes(key)
-      ) {
-        throw new UsageError(
-          `--mount ${key} is not supported by Apple container.`,
-        )
+      if (['volume-subpath', 'image-subpath', 'volume-driver', 'volume-opt'].includes(key)) {
+        throw new UsageError(`--mount ${key} is not supported by Apple container.`)
       }
       // Hints and defaults like `consistency=cached` and `bind-propagation` don't change what the mount contains.
-      if (
-        ![
-          'consistency',
-          'bind-propagation',
-          'volume-nocopy',
-          'bind-nonrecursive',
-        ].includes(key)
-      ) {
+      if (!['consistency', 'bind-propagation', 'volume-nocopy', 'bind-nonrecursive'].includes(key)) {
         ignored.push(`--mount ${key}`)
       }
       return false
     })
-    .map((field) =>
-      /^(?:readonly|ro)=(?:true|1)$/i.test(field) ? 'readonly' : field,
-    )
+    .map((field) => (/^(?:readonly|ro)=(?:true|1)$/i.test(field) ? 'readonly' : field))
     .filter((field) => !/^(?:readonly|ro)=(?:false|0)$/i.test(field))
   if (!fields.some((field) => field.includes(','))) {
     return { option: '--mount', value: fields.join(','), ignored }
@@ -289,30 +235,18 @@ export function toAppleMount(mount: string): {
   const values = new Map(
     fields.map((field) => {
       const separator = field.indexOf('=')
-      return separator < 0
-        ? [field.toLowerCase(), '']
-        : [
-            field.slice(0, separator).trim().toLowerCase(),
-            field.slice(separator + 1),
-          ]
+      return separator < 0 ? [field.toLowerCase(), ''] : [field.slice(0, separator).trim().toLowerCase(), field.slice(separator + 1)]
     }),
   )
   const source = values.get('source') ?? values.get('src')
-  const target =
-    values.get('target') ?? values.get('dst') ?? values.get('destination')
+  const target = values.get('target') ?? values.get('dst') ?? values.get('destination')
   // `--volume` separates its paths and options with colons.
   if (!source || !target || source.includes(':') || target.includes(':')) {
-    throw new UsageError(
-      `Apple container cannot mount ${mount}: its paths contain a comma and are missing or contain a colon.`,
-    )
+    throw new UsageError(`Apple container cannot mount ${mount}: its paths contain a comma and are missing or contain a colon.`)
   }
   return {
     option: '--volume',
-    value: [
-      source,
-      target,
-      ...(values.has('readonly') || values.has('ro') ? ['ro'] : []),
-    ].join(':'),
+    value: [source, target, ...(values.has('readonly') || values.has('ro') ? ['ro'] : [])].join(':'),
     ignored,
   }
 }
@@ -328,8 +262,7 @@ function relaxesDockerDefaults(securityOpt: string): boolean {
   const key = separator < 0 ? securityOpt : securityOpt.substring(0, separator)
   const value = separator < 0 ? undefined : securityOpt.substring(separator + 1)
   return (
-    (['seccomp', 'apparmor', 'systempaths'].includes(key) &&
-      value === 'unconfined') ||
+    (['seccomp', 'apparmor', 'systempaths'].includes(key) && value === 'unconfined') ||
     (key === 'label' && value === 'disable') ||
     (key === 'no-new-privileges' && value === 'false')
   )
@@ -376,23 +309,17 @@ function toAppleLabel(label: string): {
   }
 }
 
-function parseEscapedLabelKeys(
-  value: string | undefined,
-): readonly string[] | undefined {
+function parseEscapedLabelKeys(value: string | undefined): readonly string[] | undefined {
   try {
     const keys: unknown = value !== undefined ? JSON.parse(value) : undefined
-    return Array.isArray(keys) && keys.every((key) => typeof key === 'string')
-      ? keys
-      : undefined
+    return Array.isArray(keys) && keys.every((key) => typeof key === 'string') ? keys : undefined
   } catch {
     return undefined
   }
 }
 
 /** The labels of a container as Docker's `--label`s gave them, unescaping the values that the wrapper escaped. */
-export function fromAppleLabels(
-  labels: Readonly<Record<string, string>>,
-): Readonly<Record<string, string>> {
+export function fromAppleLabels(labels: Readonly<Record<string, string>>): Readonly<Record<string, string>> {
   const escapedKeys = parseEscapedLabelKeys(labels[escapedLabelsKey])
   if (!escapedKeys) {
     return labels
@@ -401,9 +328,7 @@ export function fromAppleLabels(
   delete unescaped[escapedLabelsKey]
   for (const key of escapedKeys) {
     if (Object.prototype.hasOwnProperty.call(unescaped, key)) {
-      unescaped[key] = unescaped[key].replace(/%3D|%25/g, (escape) =>
-        escape === '%3D' ? '=' : '%',
-      )
+      unescaped[key] = unescaped[key].replace(/%3D|%25/g, (escape) => (escape === '%3D' ? '=' : '%'))
     }
   }
   return unescaped
@@ -413,11 +338,7 @@ export function fromAppleLabels(
  * Converts the arguments of `docker run` or `docker create` to those of `container run` or `container create`. Options that
  * Apple's CLI lacks are left out and reported; a container that asks for no memory or CPUs gets {@link getDefaultResources}.
  */
-export function toAppleRunCommand(
-  command: 'run' | 'create',
-  dockerArgs: readonly string[],
-  host: IHostResources,
-): IAppleRunCommand {
+export function toAppleRunCommand(command: 'run' | 'create', dockerArgs: readonly string[], host: IHostResources): IAppleRunCommand {
   const parsed = parseArgs(dockerArgs, runOptions, false)
   const [image, ...containerArgs] = parsed.positionals
   if (!image) {
@@ -483,18 +404,14 @@ export function toAppleRunCommand(
         break
       case '--security-opt':
         if (!relaxesDockerDefaults(value!)) {
-          throw new UsageError(
-            `--security-opt ${value} is not supported by Apple container.`,
-          )
+          throw new UsageError(`--security-opt ${value} is not supported by Apple container.`)
         }
         ignored.push(name)
         break
       case '--runtime':
         // Apple's runtime handlers differ from Docker's, so another runtime, e.g. for stronger isolation, can't be used.
         if (value !== 'runc' && value !== 'io.containerd.runc.v2') {
-          throw new UsageError(
-            `--runtime ${value} is not supported by Apple container.`,
-          )
+          throw new UsageError(`--runtime ${value} is not supported by Apple container.`)
         }
         break
       case '--privileged':
@@ -508,17 +425,12 @@ export function toAppleRunCommand(
         ignored.push(name)
     }
   }
-  const escapedKeys = [...escapedLabels]
-    .filter(([, escaped]) => escaped)
-    .map(([key]) => key)
+  const escapedKeys = [...escapedLabels].filter(([, escaped]) => escaped).map(([key]) => key)
   if (escapedKeys.length) {
     // Label keys have no '=', so neither has their JSON.
     args.push('--label', `${escapedLabelsKey}=${JSON.stringify(escapedKeys)}`)
   }
-  if (
-    getValue(parsed, '--memory') === undefined ||
-    getValue(parsed, '--cpus') === undefined
-  ) {
+  if (getValue(parsed, '--memory') === undefined || getValue(parsed, '--cpus') === undefined) {
     const defaults = getDefaultResources(host)
     if (getValue(parsed, '--memory') === undefined) {
       args.push('--memory', defaults.memory)
@@ -528,40 +440,23 @@ export function toAppleRunCommand(
     }
   }
   // Apple's `create` has no progress option.
-  args.push(
-    ...(command === 'run' ? ['--progress', 'none'] : []),
-    image,
-    ...containerArgs,
-  )
+  args.push(...(command === 'run' ? ['--progress', 'none'] : []), image, ...containerArgs)
   return {
     args,
     ignored,
     detach: command === 'create' || hasFlag(parsed, '--detach'),
     interactive: hasFlag(parsed, '--interactive'),
-    sigProxy:
-      !parsed.options.some((option) => option.name === '--sig-proxy') ||
-      hasFlag(parsed, '--sig-proxy'),
+    sigProxy: !parsed.options.some((option) => option.name === '--sig-proxy') || hasFlag(parsed, '--sig-proxy'),
   }
 }
 
 const execOptions = devContainersCliOptions('exec', [
-  ...valueOptions(
-    '--detach-keys',
-    ['--env', '-e'],
-    '--env-file',
-    ['--user', '-u'],
-    ['--workdir', '-w'],
-  ),
-  ...flagOptions(['--detach', '-d'], ['--interactive', '-i'], '--privileged', [
-    '--tty',
-    '-t',
-  ]),
+  ...valueOptions('--detach-keys', ['--env', '-e'], '--env-file', ['--user', '-u'], ['--workdir', '-w']),
+  ...flagOptions(['--detach', '-d'], ['--interactive', '-i'], '--privileged', ['--tty', '-t']),
 ])
 
 /** Converts the arguments of `docker exec` to those of `container exec`. */
-export function toAppleExecCommand(
-  dockerArgs: readonly string[],
-): IAppleCommand & { readonly interactive: boolean } {
+export function toAppleExecCommand(dockerArgs: readonly string[]): IAppleCommand & { readonly interactive: boolean } {
   const parsed = parseArgs(dockerArgs, execOptions, false)
   if (parsed.positionals.length < 2) {
     throw new UsageError('"docker exec" requires at least 2 arguments.')
@@ -571,11 +466,7 @@ export function toAppleExecCommand(
   for (const { name, value } of withLastFlags(parsed)) {
     if (name === '--privileged') {
       ignored.push(name)
-    } else if (
-      name === '--detach' ||
-      name === '--interactive' ||
-      name === '--tty'
-    ) {
+    } else if (name === '--detach' || name === '--interactive' || name === '--tty') {
       if (isFlagSet(value)) {
         args.push(name)
       }
@@ -660,18 +551,14 @@ const buildFlags = new Set(['--no-cache', '--pull', '--quiet'])
  * store like `--load`. It has no named build contexts, so the Dev Containers CLI must not use BuildKit's, which it
  * avoids when `docker buildx version` fails.
  */
-export function toAppleBuildCommand(
-  dockerArgs: readonly string[],
-): IAppleCommand {
+export function toAppleBuildCommand(dockerArgs: readonly string[]): IAppleCommand {
   const parsed = parseArgs(dockerArgs, buildOptions)
   if (parsed.positionals.length !== 1) {
     throw new UsageError('"docker build" requires exactly 1 argument.')
   }
   const [context] = parsed.positionals
   if (context === '-' || /^[a-z]+:\/\//i.test(context)) {
-    throw new UsageError(
-      'Apple container only builds from a local context folder.',
-    )
+    throw new UsageError('Apple container only builds from a local context folder.')
   }
   const args: string[] = ['build']
   const ignored: string[] = []
@@ -680,14 +567,8 @@ export function toAppleBuildCommand(
       throw new UsageError(`${name} is not supported by Apple container.`)
     }
     // Apple's builder always uses its default network and has no security options, so a build can't be restricted.
-    if (
-      (name === '--network' &&
-        !['default', 'bridge', 'host'].includes(value!)) ||
-      (name === '--security-opt' && !relaxesDockerDefaults(value!))
-    ) {
-      throw new UsageError(
-        `${name} ${value} is not supported by Apple container's builder.`,
-      )
+    if ((name === '--network' && !['default', 'bridge', 'host'].includes(value!)) || (name === '--security-opt' && !relaxesDockerDefaults(value!))) {
+      throw new UsageError(`${name} ${value} is not supported by Apple container's builder.`)
     }
     if (name === '--network' && value !== 'host') {
       continue
@@ -699,10 +580,7 @@ export function toAppleBuildCommand(
         args.push(name)
       }
     } else if (name === '--progress') {
-      args.push(
-        '--progress',
-        value === 'tty' || value === 'auto' ? value : 'plain',
-      )
+      args.push('--progress', value === 'tty' || value === 'auto' ? value : 'plain')
     } else if (!['--load', '--rm', '--force-rm', '--debug'].includes(name)) {
       ignored.push(name)
     }

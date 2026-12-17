@@ -22,16 +22,10 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#start')).toBeEnabled({ timeout: 30_000 })
 })
 
-test('repeated Start and late responses cannot revive a stopped session', async ({
-  page,
-}) => {
+test('repeated Start and late responses cannot revive a stopped session', async ({ page }) => {
   await page.locator('#start').click()
-  await page.evaluate(() =>
-    globalThis.document.querySelector<HTMLButtonElement>('#start')!.click(),
-  )
-  expect(
-    await page.evaluate(() => (globalThis as any).testWorkers.length),
-  ).toBe(1)
+  await page.evaluate(() => globalThis.document.querySelector<HTMLButtonElement>('#start')!.click())
+  expect(await page.evaluate(() => (globalThis as any).testWorkers.length)).toBe(1)
   await page.locator('#stop').click()
   await page.locator('#start').click()
   await page.evaluate(() => {
@@ -51,16 +45,10 @@ test('repeated Start and late responses cannot revive a stopped session', async 
     })
   })
   await expect(page.getByRole('status')).toContainText('Stopped')
-  expect(
-    await page.evaluate(() =>
-      (globalThis as any).testWorkers.every((worker: any) => worker.terminated),
-    ),
-  ).toBe(true)
+  expect(await page.evaluate(() => (globalThis as any).testWorkers.every((worker: any) => worker.terminated))).toBe(true)
 })
 
-test('boot failure settles the session and retry creates a new worker', async ({
-  page,
-}) => {
+test('boot failure settles the session and retry creates a new worker', async ({ page }) => {
   await page.locator('#start').click()
   await page.evaluate(() =>
     (globalThis as any).testWorkers[0].onmessage({

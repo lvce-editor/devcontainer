@@ -9,27 +9,13 @@ export interface Host {
   DevContainerConfig: Pick<typeof Config, 'detect'>
   DevContainerNodeClient: Pick<
     typeof Client,
-    | 'cliExec'
-    | 'cliReadConfiguration'
-    | 'cliUp'
-    | 'dockerStopContainer'
-    | 'dockerRemoveContainer'
-    | 'containerFileSystem'
+    'cliExec' | 'cliReadConfiguration' | 'cliUp' | 'dockerStopContainer' | 'dockerRemoveContainer' | 'containerFileSystem'
   >
-  DevContainerState: Pick<
-    typeof State,
-    'get' | 'set' | 'remove' | 'persist' | 'forget'
-  >
+  DevContainerState: Pick<typeof State, 'get' | 'set' | 'remove' | 'persist' | 'forget'>
   WorkspaceFolder: Pick<typeof Workspace, 'toPath'>
 }
 
-export const createDevContainer = ({
-  cancelStart,
-  DevContainerConfig,
-  DevContainerNodeClient,
-  DevContainerState,
-  WorkspaceFolder,
-}: Host) => {
+export const createDevContainer = ({ cancelStart, DevContainerConfig, DevContainerNodeClient, DevContainerState, WorkspaceFolder }: Host) => {
   interface CliLikeResult {
     json?: unknown
     ok?: boolean
@@ -60,9 +46,7 @@ export const createDevContainer = ({
   }
 
   const detect = async (options: { workspaceFolder: string }) => {
-    const workspaceFolder = await WorkspaceFolder.toPath(
-      options.workspaceFolder,
-    )
+    const workspaceFolder = await WorkspaceFolder.toPath(options.workspaceFolder)
     return DevContainerConfig.detect({ workspaceFolder })
   }
 
@@ -75,13 +59,7 @@ export const createDevContainer = ({
     )
   }
 
-  const readConfiguration = async ({
-    containerCli,
-    workspaceFolder,
-  }: {
-    containerCli?: string
-    workspaceFolder: string
-  }) => {
+  const readConfiguration = async ({ containerCli, workspaceFolder }: { containerCli?: string; workspaceFolder: string }) => {
     workspaceFolder = await WorkspaceFolder.toPath(workspaceFolder)
     const detected = await detect({ workspaceFolder })
     if (!detected.found) {
@@ -136,9 +114,7 @@ export const createDevContainer = ({
     if (!isOk(result) || !result.ok) {
       DevContainerState.set(workspaceFolder, {
         containerCli,
-        containerId: isOk(result)
-          ? getStringProperty(result.json, 'containerId')
-          : undefined,
+        containerId: isOk(result) ? getStringProperty(result.json, 'containerId') : undefined,
         lastResult: result,
         status: 'error',
       })
@@ -147,18 +123,12 @@ export const createDevContainer = ({
 
     const containerId = getStringProperty(result.json, 'containerId')
     const remoteUser = getStringProperty(result.json, 'remoteUser')
-    const remoteWorkspaceFolder = getStringProperty(
-      result.json,
-      'remoteWorkspaceFolder',
-    )
+    const remoteWorkspaceFolder = getStringProperty(result.json, 'remoteWorkspaceFolder')
 
     DevContainerState.set(workspaceFolder, {
       containerCli,
       containerId,
-      forwardPorts: (
-        result.json as
-          { mergedConfiguration?: { forwardPorts?: unknown } } | undefined
-      )?.mergedConfiguration?.forwardPorts,
+      forwardPorts: (result.json as { mergedConfiguration?: { forwardPorts?: unknown } } | undefined)?.mergedConfiguration?.forwardPorts,
       lastResult: result,
       remoteUser,
       remoteWorkspaceFolder,
@@ -168,15 +138,7 @@ export const createDevContainer = ({
     return result
   }
 
-  const exec = async ({
-    args = [],
-    command,
-    workspaceFolder,
-  }: {
-    args?: readonly string[]
-    command: string
-    workspaceFolder: string
-  }) => {
+  const exec = async ({ args = [], command, workspaceFolder }: { args?: readonly string[]; command: string; workspaceFolder: string }) => {
     workspaceFolder = await WorkspaceFolder.toPath(workspaceFolder)
     const currentState = DevContainerState.get(workspaceFolder)
     if (!currentState || currentState.status !== 'running') {
@@ -269,20 +231,14 @@ export const createDevContainer = ({
 
   const opening = new Map<string, Promise<unknown>>()
 
-  const connectWorkspace = async (
-    workspaceFolder: string,
-    containerCli?: string,
-    onOutput?: (text: string) => void,
-  ) => {
+  const connectWorkspace = async (workspaceFolder: string, containerCli?: string, onOutput?: (text: string) => void) => {
     const result = await up({ containerCli, onOutput, workspaceFolder })
     if (!isOk(result) || !result.ok) {
       return result
     }
     const state = DevContainerState.get(workspaceFolder)
     if (!state?.containerId || !state.remoteWorkspaceFolder?.startsWith('/')) {
-      throw new Error(
-        'Devcontainer did not return a container id and absolute workspace folder',
-      )
+      throw new Error('Devcontainer did not return a container id and absolute workspace folder')
     }
     onOutput?.('Connecting to the container workspace…\n')
     // Verify the connection before changing the editor workspace.

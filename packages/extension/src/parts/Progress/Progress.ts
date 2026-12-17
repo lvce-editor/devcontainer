@@ -1,14 +1,5 @@
-import type {
-  WorkspaceProgressData,
-  WorkspaceProgressProviderHandle,
-} from '@lvce-editor/api'
-import {
-  createOutputChannel,
-  executeCommand,
-  openOutputView,
-  registerWorkspaceProgressProvider,
-  showNotification,
-} from '@lvce-editor/api'
+import type { WorkspaceProgressData, WorkspaceProgressProviderHandle } from '@lvce-editor/api'
+import { createOutputChannel, executeCommand, openOutputView, registerWorkspaceProgressProvider, showNotification } from '@lvce-editor/api'
 import * as Rpc from '../Rpc/Rpc.ts'
 
 // Register the channel during extension activation so it is available in the
@@ -39,14 +30,10 @@ export const deactivateWorkspaceProgress = async (): Promise<void> => {
   workspaceProgressState.registration = undefined
 }
 
-const setWorkspaceProgressData = async (
-  data: WorkspaceProgressData,
-): Promise<void> => {
+const setWorkspaceProgressData = async (data: WorkspaceProgressData): Promise<void> => {
   workspaceProgressState.data = data
   try {
-    await workspaceProgressState.registration?.refresh(
-      workspaceProgressState.operationId,
-    )
+    await workspaceProgressState.registration?.refresh(workspaceProgressState.operationId)
   } catch {
     // Workspace progress is optional and cannot interrupt container setup.
   }
@@ -65,11 +52,7 @@ export const appendLine = async (text: string): Promise<void> => {
   await refreshOutput()
 }
 
-export const run = async (
-  method: string,
-  workspaceFolder: string,
-  containerCli: string,
-): Promise<unknown> => {
+export const run = async (method: string, workspaceFolder: string, containerCli: string): Promise<unknown> => {
   if (busy) {
     await openOutputView({ channel: 'dev-containers' })
     throw new Error('A Dev Containers operation is already in progress')
@@ -83,15 +66,11 @@ export const run = async (
     await openOutputView({ channel: 'dev-containers' })
     let workspaceProgressId: unknown
     try {
-      workspaceProgressId = await executeCommand(
-        'Workspace.startProgress',
-        header.trim(),
-      )
+      workspaceProgressId = await executeCommand('Workspace.startProgress', header.trim())
     } catch {
       // Workspace progress is optional and cannot interrupt container setup.
     }
-    workspaceProgressState.operationId =
-      typeof workspaceProgressId === 'number' ? workspaceProgressId : undefined
+    workspaceProgressState.operationId = typeof workspaceProgressId === 'number' ? workspaceProgressId : undefined
     await setWorkspaceProgressData({
       message: header.trim(),
       status: 'in-progress',
@@ -106,8 +85,7 @@ export const run = async (
       previous = text
       await channel.replace(header + text)
       const message = text.trim().split('\n').findLast(Boolean)
-      if (message)
-        await setWorkspaceProgressData({ message, status: 'in-progress' })
+      if (message) await setWorkspaceProgressData({ message, status: 'in-progress' })
       // Extension output storage currently has no change notifications. Refresh
       // the visible channel without reopening the panel or changing selection.
       await refreshOutput()
@@ -146,10 +124,7 @@ export const run = async (
         })
       } else {
         const errorMessage =
-          result &&
-          typeof result === 'object' &&
-          'errorMessage' in result &&
-          typeof result.errorMessage === 'string'
+          result && typeof result === 'object' && 'errorMessage' in result && typeof result.errorMessage === 'string'
             ? result.errorMessage
             : 'Dev Container setup failed'
         await setWorkspaceProgressData({
@@ -189,27 +164,22 @@ export const run = async (
   }
 }
 
-const monitorLifecycle = async (
-  workspaceFolder: string,
-  generation: number,
-): Promise<void> => {
+const monitorLifecycle = async (workspaceFolder: string, generation: number): Promise<void> => {
   let previous = ''
   try {
     while (generation === monitorGeneration) {
-      const state = (await Rpc.invoke(
-        'DevContainer.getLifecycleProgress',
-        workspaceFolder,
-      )) as { errorMessage?: string; output: string; running: boolean }
+      const state = (await Rpc.invoke('DevContainer.getLifecycleProgress', workspaceFolder)) as {
+        errorMessage?: string
+        output: string
+        running: boolean
+      }
       if (generation !== monitorGeneration) return
       if (state.output !== previous) {
-        const text = state.output.startsWith(previous)
-          ? state.output.slice(previous.length)
-          : state.output
+        const text = state.output.startsWith(previous) ? state.output.slice(previous.length) : state.output
         previous = state.output
         await appendLine(text)
       }
-      if (state.errorMessage)
-        await showNotification('error', state.errorMessage)
+      if (state.errorMessage) await showNotification('error', state.errorMessage)
       if (!state.running) return
       await new Promise<void>((resolve) => setTimeout(resolve, 250))
     }

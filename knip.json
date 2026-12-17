@@ -23,13 +23,7 @@
       "ignore": ["src/parts/ContainerWrapper/**"]
     },
     "packages/devcontainer-worker": {
-      "entry": [
-        "bin/*.js",
-        "src/devcontainerProcess.ts",
-        "src/devcontainerWorkerMain.ts",
-        "src/devcontainerWorkerModule.ts",
-        "test/**/*.test.ts"
-      ],
+      "entry": ["bin/*.js", "src/devcontainerProcess.ts", "src/devcontainerWorkerMain.ts", "src/devcontainerWorkerModule.ts", "test/**/*.test.ts"],
       "project": ["bin/*.js", "src/**/*.ts", "test/**/*.ts"]
     },
     "packages/e2e": {
@@ -63,14 +57,7 @@
         "full-stack/test/*.ts",
         "hosting.config.ts"
       ],
-      "project": [
-        "src/**/*.ts",
-        "scripts/*.js",
-        "test/**/*.ts",
-        "public/*.js",
-        "full-stack/**/*.ts",
-        "full-stack/*.js"
-      ],
+      "project": ["src/**/*.ts", "scripts/*.js", "test/**/*.ts", "public/*.js", "full-stack/**/*.ts", "full-stack/*.js"],
       "ignoreDependencies": ["coi-serviceworker"],
       "playwright": false
     }

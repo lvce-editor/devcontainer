@@ -3,8 +3,7 @@ import { mock, test } from 'node:test'
 
 const calls: unknown[][] = []
 const logsOpened = Promise.withResolvers<void>()
-const stderr =
-  'Original build output\n'.repeat(200) + 'ERROR: feature installation failed'
+const stderr = 'Original build output\n'.repeat(200) + 'ERROR: feature installation failed'
 const result = {
   errorCode: 'DEVCONTAINER_CLI_ERROR',
   errorMessage:
@@ -37,8 +36,7 @@ mock.module('@lvce-editor/api', {
 mock.module('../src/parts/Progress/Progress.ts', {
   namedExports: { appendLine: async () => {}, run: async () => result },
 })
-const Commands =
-  await import('../src/parts/DevContainerCommands/DevContainerCommands.ts')
+const Commands = await import('../src/parts/DevContainerCommands/DevContainerCommands.ts')
 
 await test('failed build shows one short dialog with full logs accessible', async () => {
   await Commands.openWorkspace()
@@ -47,17 +45,14 @@ await test('failed build shows one short dialog with full logs accessible', asyn
   assert.partialDeepStrictEqual(calls[0][1], {
     actionCommand: 'devcontainer.showLogs',
     actionLabel: 'Show Full Logs',
-    message:
-      'The container image could not be built. Run “Dev Containers: Show Full Logs” to see which build step failed.',
+    message: 'The container image could not be built. Run “Dev Containers: Show Full Logs” to see which build step failed.',
     title: 'Could not open devcontainer',
   })
 })
 
 await test('the log provider retains the complete output and is read only', async () => {
   const BuildError = await import('../src/parts/BuildError/BuildError.ts')
-  const blob = await BuildError.fileSystem.readFile(
-    'devcontainer-logs:///Dev Container.log',
-  )
+  const blob = await BuildError.fileSystem.readFile('devcontainer-logs:///Dev Container.log')
   assert.ok(blob instanceof Blob)
   const text = await blob.text()
   assert.ok(text.includes(stderr))

@@ -12,11 +12,8 @@ interface Connection {
   workspaceFolder: string
 }
 
-const directory = () =>
-  process.env.LVCE_DEVCONTAINER_CONNECTIONS_DIR ||
-  join(homedir(), '.lvce', 'devcontainers')
-const filePath = (key: string) =>
-  join(directory(), `${createHash('sha256').update(key).digest('hex')}.json`)
+const directory = () => process.env.LVCE_DEVCONTAINER_CONNECTIONS_DIR || join(homedir(), '.lvce', 'devcontainers')
+const filePath = (key: string) => join(directory(), `${createHash('sha256').update(key).digest('hex')}.json`)
 
 const write = async (key: string, connection: Connection): Promise<void> => {
   await mkdir(directory(), { mode: 0o700, recursive: true })
@@ -49,8 +46,7 @@ export const read = async (key: string): Promise<Connection | undefined> => {
   if (
     !value ||
     typeof value.containerId !== 'string' ||
-    (value.containerCli !== undefined &&
-      (typeof value.containerCli !== 'string' || !value.containerCli.trim())) ||
+    (value.containerCli !== undefined && (typeof value.containerCli !== 'string' || !value.containerCli.trim())) ||
     typeof value.workspaceFolder !== 'string' ||
     !isAbsolute(value.workspaceFolder) ||
     typeof value.remoteWorkspaceFolder !== 'string' ||

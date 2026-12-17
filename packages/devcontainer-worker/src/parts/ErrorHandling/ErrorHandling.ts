@@ -19,19 +19,14 @@ const firstErrorLine = (error) => {
 }
 
 export const handleUncaughtExceptionMonitor = (error: any): void => {
-  Logger.info(
-    `[devcontainer-worker] uncaught exception: ${firstErrorLine(error)}`,
-  )
+  Logger.info(`[devcontainer-worker] uncaught exception: ${firstErrorLine(error)}`)
   if (IsIgnoredError.isIgnoredError(error)) {
     return
   }
   const prettyError = PrettyError.prepare(error)
   Logger.error(
     // @ts-ignore
-    prettyError.codeFrame +
-      '\n' +
-      prettyError.stack +
-      '\n',
+    prettyError.codeFrame + '\n' + prettyError.stack + '\n',
   )
   Process.setExitCode(ExitCode.Error)
 }

@@ -3,9 +3,9 @@ import { getWorkspaceUri } from '../helpers/getWorkspaceUri.ts'
 
 export const name = 'devcontainer.reopen-failure'
 
-export const test: Test = async ({ Command, expect, Locator }) => {
+export const test: Test = async ({ Command, expect, Locator, Workspace }) => {
   const localUri = await getWorkspaceUri({ Command }, 'reopen-invalid')
-  await Command.execute('Workspace.setUri', localUri)
+  await Workspace.setUri(localUri)
   await Command.executeExtensionCommand('devcontainer.openWorkspace')
   const heading = Locator('.DialogHeading')
   await expect(heading).toHaveText('Could not open devcontainer')

@@ -3,18 +3,10 @@ import { getWorkspaceUri } from '../helpers/getWorkspaceUri.ts'
 
 export const name = 'devcontainer.reopen-progress-failure'
 
-export const test: Test = async ({
-  Command,
-  Devcontainer,
-  expect,
-  Locator,
-  QuickPick,
-}) => {
+export const test: Test = async ({ Command, Devcontainer, expect, Locator, QuickPick, Workspace }) => {
   const localUri = await getWorkspaceUri({ Command }, 'javascript-node-24')
-  await Command.execute('Workspace.setUri', localUri)
-  await Devcontainer.setDockerPath(
-    `${new URL(localUri).pathname}/missing-container-cli`,
-  )
+  await Workspace.setUri(localUri)
+  await Devcontainer.setDockerPath(`${new URL(localUri).pathname}/missing-container-cli`)
   try {
     const label = 'Dev Containers: Reopen in Container'
     await QuickPick.open()

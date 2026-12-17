@@ -10,35 +10,22 @@ export const configuration = {
 }
 const unsupported = () => ({
   errorCode: 'DEVCONTAINER_BROWSER_UNSUPPORTED',
-  errorMessage:
-    'This playground supports only the bundled Alpine workspace and shell commands.',
+  errorMessage: 'This playground supports only the bundled Alpine workspace and shell commands.',
   ok: false,
 })
 
-export const createBrowserDevContainer = (
-  progress: (message: string) => void,
-  runtime = new Runtime(progress),
-) => {
+export const createBrowserDevContainer = (progress: (message: string) => void, runtime = new Runtime(progress)) => {
   const state = new Map<string, DevContainerState>()
   const stop = async () => runtime.stop()
   const adapter = {
-    cliExec: async ({
-      args = [],
-      command,
-    }: {
-      command: string
-      args?: readonly string[]
-    }) => {
-      if (command !== 'sh' || args.length !== 2 || args[0] !== '-lc')
-        return unsupported()
+    cliExec: async ({ args = [], command }: { command: string; args?: readonly string[] }) => {
+      if (command !== 'sh' || args.length !== 2 || args[0] !== '-lc') return unsupported()
       return runtime.exec(args[1])
     },
     cliReadConfiguration: async () => ({ json: configuration, ok: true }),
     cliUp: async () => runtime.start(),
     containerFileSystem: async () => {
-      throw new Error(
-        'Editor filesystem integration is unavailable in this playground',
-      )
+      throw new Error('Editor filesystem integration is unavailable in this playground')
     },
     dockerRemoveContainer: stop,
     dockerStopContainer: stop,
@@ -47,10 +34,7 @@ export const createBrowserDevContainer = (
     cancelStart: stop,
     DevContainerConfig: {
       detect: async ({ workspaceFolder: folder }) => ({
-        configPath:
-          folder === workspaceFolder
-            ? '/workspace/.devcontainer/devcontainer.json'
-            : undefined,
+        configPath: folder === workspaceFolder ? '/workspace/.devcontainer/devcontainer.json' : undefined,
         found: folder === workspaceFolder,
         workspaceFolder: folder,
       }),
@@ -71,12 +55,8 @@ export const createBrowserDevContainer = (
     WorkspaceFolder: { toPath: async (folder) => folder },
   })
   // Restrict the entrypoint before forwarding to shared lifecycle operations.
-  const supported =
-    (method: (options: any) => Promise<unknown>) =>
-    async (options: { workspaceFolder: string; [key: string]: unknown }) =>
-      options.workspaceFolder === workspaceFolder
-        ? method(options)
-        : unsupported()
+  const supported = (method: (options: any) => Promise<unknown>) => async (options: { workspaceFolder: string; [key: string]: unknown }) =>
+    options.workspaceFolder === workspaceFolder ? method(options) : unsupported()
   return {
     detect: supported(lifecycle.detect),
     exec: supported(lifecycle.exec),

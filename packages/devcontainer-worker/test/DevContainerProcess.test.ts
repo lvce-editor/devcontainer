@@ -1,17 +1,12 @@
 import type { Rpc } from '@lvce-editor/rpc'
 import type { Duplex } from 'node:stream'
 import { expect, test } from '@jest/globals'
-import {
-  NodeForkedProcessRpcParent,
-  WebSocketRpcParent,
-} from '@lvce-editor/rpc'
+import { NodeForkedProcessRpcParent, WebSocketRpcParent } from '@lvce-editor/rpc'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 
 test('starts the packaged Dev Containers process and invokes a representative command', async () => {
-  const processPath = fileURLToPath(
-    new URL('../../../.tmp/dist/dist/devcontainerProcess.js', import.meta.url),
-  )
+  const processPath = fileURLToPath(new URL('../../../.tmp/dist/dist/devcontainerProcess.js', import.meta.url))
   const server = createServer()
   const sockets = new Set<Duplex>()
   let controlRpc: Rpc | undefined
@@ -33,11 +28,7 @@ test('starts the packaged Dev Containers process and invokes a representative co
       }
       const attach = async (): Promise<void> => {
         try {
-          await controlRpc?.invokeAndTransfer(
-            'NodeRpcProcess.handleWebSocket',
-            socket,
-            serializableRequest,
-          )
+          await controlRpc?.invokeAndTransfer('NodeRpcProcess.handleWebSocket', socket, serializableRequest)
           resolve()
         } catch (error) {
           reject(error)
@@ -68,9 +59,7 @@ test('starts the packaged Dev Containers process and invokes a representative co
       rpc.invoke('DevContainer.openWorkspace', {
         workspaceFolder: 'remote-ssh://example.com/workspace',
       }),
-    ).rejects.toThrow(
-      'Reopening an SSH workspace in a devcontainer is not supported yet',
-    )
+    ).rejects.toThrow('Reopening an SSH workspace in a devcontainer is not supported yet')
   } finally {
     await rpc?.dispose()
     await controlRpc?.dispose()

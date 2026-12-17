@@ -11,19 +11,11 @@ export const createDevBuild = async (
 ): Promise<BuildContext> => {
   const dist = join(directory, 'dist')
   await mkdir(dist, { recursive: true })
-  const nodeEntry = pathToFileURL(
-    join(root, 'packages/devcontainer-worker/src/devcontainerProcess.ts'),
-  ).href
+  const nodeEntry = pathToFileURL(join(root, 'packages/devcontainer-worker/src/devcontainerProcess.ts')).href
   await Promise.all([
-    cp(
-      join(root, 'packages/extension/extension.json'),
-      join(directory, 'extension.json'),
-    ),
+    cp(join(root, 'packages/extension/extension.json'), join(directory, 'extension.json')),
     writeFile(join(directory, 'package.json'), '{"type":"module"}\n'),
-    writeFile(
-      join(dist, 'devcontainerProcess.js'),
-      `import ${JSON.stringify(nodeEntry)}\n`,
-    ),
+    writeFile(join(dist, 'devcontainerProcess.js'), `import ${JSON.stringify(nodeEntry)}\n`),
   ])
   const build = await context({
     bundle: true,

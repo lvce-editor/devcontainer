@@ -12,10 +12,7 @@ const getString = (value: unknown, key: string): string => {
 const getOutputDetails = (stdout: string, stderr: string): string => {
   const cleanStdout = stripVTControlCharacters(stdout).trim()
   const cleanStderr = stripVTControlCharacters(stderr).trim()
-  return [
-    cleanStderr ? `Standard error:\n${cleanStderr}` : '',
-    cleanStdout ? `Standard output:\n${cleanStdout}` : '',
-  ]
+  return [cleanStderr ? `Standard error:\n${cleanStderr}` : '', cleanStdout ? `Standard output:\n${cleanStdout}` : '']
     .filter(Boolean)
     .join('\n')
     .slice(-2000)
@@ -31,9 +28,7 @@ const parseError = (output: string) => {
     const description = getString(json, 'description')
     return {
       errorCode: getString(json, 'errorCode') || getString(json, 'code'),
-      errorMessage: [...new Set([description, message].filter(Boolean))].join(
-        '\n',
-      ),
+      errorMessage: [...new Set([description, message].filter(Boolean))].join('\n'),
     }
   } catch {
     return undefined
@@ -47,33 +42,21 @@ const dockerDaemonErrors = [
 ]
 
 const isDockerDaemonDiagnostic = (line: string): boolean => {
-  return (
-    dockerDaemonErrors.some((pattern) => pattern.test(line)) &&
-    !/permission denied|access is denied/i.test(line)
-  )
+  return dockerDaemonErrors.some((pattern) => pattern.test(line)) && !/permission denied|access is denied/i.test(line)
 }
 
-export const getCliError = (
-  stdout: string,
-  stderr: string,
-  dockerPath: string,
-) => {
+export const getCliError = (stdout: string, stderr: string, dockerPath: string) => {
   const cleanStdout = stripVTControlCharacters(stdout).trim()
   const cleanStderr = stripVTControlCharacters(stderr).trim()
   const parsed = parseError(cleanStdout) || parseError(cleanStderr)
   const detail = parsed?.errorMessage || cleanStderr || cleanStdout
   const isDocker = /(?:^|[\\/])docker(?:\.exe)?$/i.test(dockerPath)
   const missingExecutable = detail.split('\n').some((line) => {
-    return (
-      line === `spawn ${dockerPath} ENOENT` ||
-      line === `Error: spawn ${dockerPath} ENOENT`
-    )
+    return line === `spawn ${dockerPath} ENOENT` || line === `Error: spawn ${dockerPath} ENOENT`
   })
   if (missingExecutable) {
     return {
-      errorCode: isDocker
-        ? 'E_DOCKER_NOT_INSTALLED'
-        : parsed?.errorCode || 'ENOENT',
+      errorCode: isDocker ? 'E_DOCKER_NOT_INSTALLED' : parsed?.errorCode || 'ENOENT',
       errorMessage: `Container executable ${dockerPath} was not found. Install it or check devcontainer.containerCli.\n${detail}`,
       missingExecutable: dockerPath,
     }
@@ -81,41 +64,21 @@ export const getCliError = (
 
   // The final JSON can contain only "Command failed" while Docker's
   // connectivity diagnostic is in the preceding log.
-  const daemonUnavailable =
-    isDocker &&
-    [detail, cleanStderr, cleanStdout].some((output) =>
-      output.split('\n').some(isDockerDaemonDiagnostic),
-    )
+  const daemonUnavailable = isDocker && [detail, cleanStderr, cleanStdout].some((output) => output.split('\n').some(isDockerDaemonDiagnostic))
   return {
-    errorCode:
-      parsed?.errorCode ||
-      (daemonUnavailable
-        ? 'E_DOCKER_DAEMON_NOT_RUNNING'
-        : 'DEVCONTAINER_CLI_ERROR'),
+    errorCode: parsed?.errorCode || (daemonUnavailable ? 'E_DOCKER_DAEMON_NOT_RUNNING' : 'DEVCONTAINER_CLI_ERROR'),
     errorMessage: detail.slice(-2000),
   }
 }
 
-export const getCliJsonError = (
-  commandName: string,
-  parseError: string,
-  exitCode: number | null,
-  stdout: string,
-  stderr: string,
-) => {
+export const getCliJsonError = (commandName: string, parseError: string, exitCode: number | null, stdout: string, stderr: string) => {
   const outputDetails = getOutputDetails(stdout, stderr)
-  const status =
-    exitCode === null
-      ? 'was terminated before it completed'
-      : `exited with code ${exitCode}`
+  const status = exitCode === null ? 'was terminated before it completed' : `exited with code ${exitCode}`
   const cause = outputDetails
     ? `The CLI output did not contain a usable JSON result.\n${outputDetails}`
     : 'The CLI returned no output. Check that the configured container runtime is installed and running, then try again.'
   return {
     errorCode: 'DEVCONTAINER_JSON_PARSE_ERROR',
-    errorMessage: [
-      `${commandName} ${status} without a usable JSON result (${parseError}).`,
-      cause,
-    ].join('\n'),
+    errorMessage: [`${commandName} ${status} without a usable JSON result (${parseError}).`, cause].join('\n'),
   }
 }

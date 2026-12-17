@@ -27,14 +27,7 @@ const toPath = (pathOrUri: string | undefined) => {
   return pathOrUri
 }
 
-export const runProcess = async ({
-  args,
-  command,
-  cwd,
-  env,
-  input,
-  onOutput,
-}: RunProcessOptions): Promise<RunProcessResult> => {
+export const runProcess = async ({ args, command, cwd, env, input, onOutput }: RunProcessOptions): Promise<RunProcessResult> => {
   try {
     const { promise, resolve } = Promise.withResolvers<RunProcessResult>()
     const childProcess = spawn(command, [...args], {

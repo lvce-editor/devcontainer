@@ -6,32 +6,20 @@ export const skip = 1
 
 export const name = 'devcontainer.reopen-build-logs'
 
-export const test: Test = async ({
-  Command,
-  ComponentState,
-  expect,
-  Locator,
-}) => {
+export const test: Test = async ({ Command, ComponentState, expect, Locator, Workspace }) => {
   const localUri = await getWorkspaceUri({ Command }, 'reopen-invalid')
-  await Command.execute('Workspace.setUri', localUri)
+  await Workspace.setUri(localUri)
   await Command.executeExtensionCommand('devcontainer.openWorkspace')
   const dialog = Locator('.DialogContent')
   await expect(dialog).toBeVisible()
   const heading = Locator('.DialogHeading')
   await expect(heading).toHaveText('Could not open devcontainer')
   const message = Locator('.DialogMessage')
-  await expect(message).toHaveText(
-    'The container could not be started. Run “Dev Containers: Show Full Logs” to see what went wrong.',
-  )
+  await expect(message).toHaveText('The container could not be started. Run “Dev Containers: Show Full Logs” to see what went wrong.')
   const showLogs = Locator('.DialogContent button[name=Action]')
   await expect(showLogs).toBeVisible()
   const { uid } = await ComponentState.getComponent('Dialog')
-  await Command.execute(
-    'Viewlet.executeViewletCommand',
-    uid,
-    'handleClickButton',
-    'Action',
-  )
+  await Command.execute('Viewlet.executeViewletCommand', uid, 'handleClickButton', 'Action')
   await expect(dialog).toHaveCount(0)
   const editor = Locator('.Editor')
   await expect(editor).toContainText('missing-Dockerfile')

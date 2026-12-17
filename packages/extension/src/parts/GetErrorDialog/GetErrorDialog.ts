@@ -21,10 +21,7 @@ const formatMessage = (message: string): string => {
 
 export const getErrorDialog = (error: DevContainerError) => {
   if (error.missingExecutable) {
-    const executableName = error.missingExecutable
-      .split(/[\\/]/)
-      .at(-1)
-      ?.toLowerCase()
+    const executableName = error.missingExecutable.split(/[\\/]/).at(-1)?.toLowerCase()
     if (executableName !== 'docker' && executableName !== 'docker.exe') {
       return {
         errorCode: error.errorCode || 'ENOENT',
@@ -43,9 +40,7 @@ export const getErrorDialog = (error: DevContainerError) => {
       type: 'error',
     }
   }
-  const message =
-    formatMessage(error.errorMessage || '') ||
-    'Could not open the workspace in a container.'
+  const message = formatMessage(error.errorMessage || '') || 'Could not open the workspace in a container.'
   return {
     errorCode: error.errorCode,
     message,

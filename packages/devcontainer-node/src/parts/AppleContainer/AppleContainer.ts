@@ -1,10 +1,4 @@
-import {
-  accessSync,
-  constants,
-  existsSync,
-  mkdtempSync,
-  writeFileSync,
-} from 'node:fs'
+import { accessSync, constants, existsSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -15,10 +9,7 @@ Whether a devcontainer.containerCli value names Apple's `container` CLI,
 e.g. `container` or `/usr/local/bin/container`. Apple container runs only
 on macOS, so the value keeps its plain meaning elsewhere.
 */
-export const isAppleContainerCli = (
-  containerCli: string,
-  platform: NodeJS.Platform = process.platform,
-): boolean => {
+export const isAppleContainerCli = (containerCli: string, platform: NodeJS.Platform = process.platform): boolean => {
   return platform === 'darwin' && posix.basename(containerCli) === 'container'
 }
 
@@ -48,9 +39,7 @@ The wrapper's entry: the TypeScript source when this module runs from
 source, or the bundle next to this module's bundle in the release build.
 */
 export const getWrapperMainPath = (moduleUrl = import.meta.url): string => {
-  const relativePath = moduleUrl.endsWith('.ts')
-    ? '../../containerWrapperMain.ts'
-    : 'containerWrapperMain.js'
+  const relativePath = moduleUrl.endsWith('.ts') ? '../../containerWrapperMain.ts' : 'containerWrapperMain.js'
   return fileURLToPath(new URL(relativePath, moduleUrl))
 }
 
@@ -95,20 +84,12 @@ const quote = (value: string): string => {
 The executable that the Dev Containers CLI and this extension run as their
 Docker CLI: it runs the wrapper with this process's runtime.
 */
-export const getWrapperScript = (
-  nodePath: string,
-  mainPath: string,
-  containerExecutable: string | undefined,
-): string => {
+export const getWrapperScript = (nodePath: string, mainPath: string, containerExecutable: string | undefined): string => {
   return [
     '#!/bin/sh',
     "# Lvce Editor container wrapper: a Docker CLI that runs Apple's container CLI.",
     'export ELECTRON_RUN_AS_NODE=1',
-    ...(containerExecutable
-      ? [
-          `export ${containerPathEnvironmentVariable}=${quote(containerExecutable)}`,
-        ]
-      : []),
+    ...(containerExecutable ? [`export ${containerPathEnvironmentVariable}=${quote(containerExecutable)}`] : []),
     `exec ${quote(nodePath)} ${quote(mainPath)} "$@"`,
     '',
   ].join('\n')
@@ -123,10 +104,7 @@ The command to run for a devcontainer.containerCli value. Apple's
 wrapper script that this process writes once. Other values are returned
 unchanged.
 */
-export const resolveContainerCli = (
-  containerCli: string,
-  platform: NodeJS.Platform = process.platform,
-): string => {
+export const resolveContainerCli = (containerCli: string, platform: NodeJS.Platform = process.platform): string => {
   if (!isAppleContainerCli(containerCli, platform)) {
     return containerCli
   }
@@ -138,15 +116,7 @@ export const resolveContainerCli = (
     directory = mkdtempSync(join(tmpdir(), 'lvce-devcontainer-'))
   }
   const path = join(directory, `container-wrapper-${scripts.size}.sh`)
-  writeFileSync(
-    path,
-    getWrapperScript(
-      process.execPath,
-      getWrapperMainPath(),
-      findContainerExecutable(containerCli),
-    ),
-    { mode: 0o755 },
-  )
+  writeFileSync(path, getWrapperScript(process.execPath, getWrapperMainPath(), findContainerExecutable(containerCli)), { mode: 0o755 })
   scripts.set(containerCli, path)
   return path
 }

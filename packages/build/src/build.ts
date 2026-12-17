@@ -25,18 +25,11 @@ const writeJson = async (path: string, json: unknown): Promise<void> => {
 }
 
 const getGitTagFromGit = async (): Promise<string> => {
-  const { stdout, stderr, exitCode } = await execa(
-    'git',
-    ['describe', '--exact-match', '--tags'],
-    {
-      reject: false,
-    },
-  )
+  const { stdout, stderr, exitCode } = await execa('git', ['describe', '--exact-match', '--tags'], {
+    reject: false,
+  })
   if (exitCode) {
-    if (
-      exitCode === 128 &&
-      stderr.startsWith('fatal: no tag exactly matches')
-    ) {
+    if (exitCode === 128 && stderr.startsWith('fatal: no tag exactly matches')) {
       return '0.0.0-dev'
     }
     return '0.0.0-dev'
@@ -72,9 +65,7 @@ await bundleJs()
 
 const version = await getVersion()
 
-const packageJson = await readJson(
-  join(root, 'packages', 'devcontainer-worker', 'package.json'),
-)
+const packageJson = await readJson(join(root, 'packages', 'devcontainer-worker', 'package.json'))
 
 delete packageJson.scripts
 delete packageJson.devDependencies
@@ -93,9 +84,7 @@ delete packageJson.dependencies['debug']
 packageJson.version = version
 packageJson.main = 'dist/devcontainerWorkerMain.js'
 
-const nodePackageJson = await readJson(
-  join(root, 'packages', 'devcontainer-node', 'package.json'),
-)
+const nodePackageJson = await readJson(join(root, 'packages', 'devcontainer-node', 'package.json'))
 packageJson.dependencies = {
   ...packageJson.dependencies,
   ...nodePackageJson.dependencies,
@@ -106,32 +95,16 @@ await copyNodeDependencies(dist)
 
 await cp(join(root, 'README.md'), join(dist, 'README.md'))
 await cp(join(root, 'LICENSE'), join(dist, 'LICENSE'))
-await cp(
-  join(root, 'packages', 'extension', 'extension.json'),
-  join(dist, 'extension.json'),
-)
-await cp(
-  join(root, 'packages', 'extension', 'media'),
-  join(dist, 'media'),
-  { recursive: true },
-)
+await cp(join(root, 'packages', 'extension', 'extension.json'), join(dist, 'extension.json'))
+await cp(join(root, 'packages', 'extension', 'media'), join(dist, 'media'), { recursive: true })
 
 await cp(join(root, 'bin'), join(root, '.tmp', 'dist', 'bin'), {
   recursive: true,
 })
 
-const oldContent = await readFile(
-  join(root, 'bin', 'devcontainerWorker.js'),
-  'utf8',
-)
-const newContent = oldContent.replace(
-  'src/devcontainerWorkerMain.js',
-  'dist/devcontainerWorkerMain.js',
-)
-await writeFile(
-  join(root, '.tmp', 'dist', 'bin', 'devcontainerWorker.js'),
-  newContent,
-)
+const oldContent = await readFile(join(root, 'bin', 'devcontainerWorker.js'), 'utf8')
+const newContent = oldContent.replace('src/devcontainerWorkerMain.js', 'dist/devcontainerWorkerMain.js')
+await writeFile(join(root, '.tmp', 'dist', 'bin', 'devcontainerWorker.js'), newContent)
 
 await packageExtension({
   highestCompression: true,
