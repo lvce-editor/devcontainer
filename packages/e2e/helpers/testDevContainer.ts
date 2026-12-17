@@ -19,7 +19,6 @@ export const verifyDevContainer = async (
     FileSystem,
     Locator,
     Settings,
-    Workspace,
   }: Pick<Parameters<Test>[0], 'Command' | 'Devcontainer' | 'Editor' | 'Explorer' | 'FileSystem' | 'Locator' | 'Settings' | 'expect'>,
   { containerCli, fixture, runtimeArgs, runtimeCommand, runtimeOutput }: Options,
 ): Promise<void> => {
@@ -32,7 +31,8 @@ export const verifyDevContainer = async (
   await Command.execute('FileSystem.copy', sourceUri, workspaceUri)
   const fixtureContent = `${fixture} workspace fixture\n`
   await FileSystem.shouldHaveFile(`${workspaceUri}/src/message.txt`, fixtureContent)
-  await Workspace.setUri(workspaceUri)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  await Command.execute('Workspace.setUri', workspaceUri)
   const sourceFolder = Locator('.Explorer .TreeItem[aria-label="src"]')
   await expect(sourceFolder).toBeVisible()
   await Explorer.reveal(`${workspaceUri}/src/message.txt`)
@@ -73,7 +73,8 @@ export const verifyDevContainer = async (
     await Devcontainer.shouldFailToExec('cat', ['src/message.txt'], 'DEVCONTAINER_NOT_RUNNING')
   } finally {
     try {
-      await Workspace.setUri(workspaceUri)
+      // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+      await Command.execute('Workspace.setUri', workspaceUri)
       await Devcontainer.remove()
     } finally {
       if (containerCli) await Settings.update({ 'devcontainer.containerCli': 'docker' })

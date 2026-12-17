@@ -6,9 +6,10 @@ export const skip = 1
 
 export const name = 'devcontainer.reopen-build-logs'
 
-export const test: Test = async ({ Command, ComponentState, expect, Locator, Workspace }) => {
+export const test: Test = async ({ Command, ComponentState, expect, Locator }) => {
   const localUri = await getWorkspaceUri({ Command }, 'reopen-invalid')
-  await Workspace.setUri(localUri)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  await Command.execute('Workspace.setUri', localUri)
   await Command.executeExtensionCommand('devcontainer.openWorkspace')
   const dialog = Locator('.DialogContent')
   await expect(dialog).toBeVisible()

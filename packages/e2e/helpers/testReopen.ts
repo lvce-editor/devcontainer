@@ -14,7 +14,6 @@ export const verifyReopen = async (
     Main,
     QuickPick,
     Settings,
-    Workspace,
   }: Pick<
     Parameters<Test>[0],
     'Command' | 'Devcontainer' | 'Editor' | 'Explorer' | 'FileSystem' | 'Locator' | 'Main' | 'QuickPick' | 'Settings' | 'expect'
@@ -23,7 +22,8 @@ export const verifyReopen = async (
   label = 'Dev Containers: Reopen in Container',
 ): Promise<void> => {
   const localUri = await getWorkspaceUri({ Command }, 'reopen')
-  await Workspace.setUri(localUri)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  await Command.execute('Workspace.setUri', localUri)
   const hostFile = Locator('.Explorer .TreeItem[aria-label="host-only.txt"]')
   await expect(hostFile).toBeVisible()
   if (containerCli) await Settings.update({ 'devcontainer.containerCli': containerCli })
@@ -72,7 +72,8 @@ export const verifyReopen = async (
     await Devcontainer.shouldFailToExec('cat', ['container-only.txt'], 'DEVCONTAINER_NOT_RUNNING')
   } finally {
     try {
-      await Workspace.setUri(localUri)
+      // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+      await Command.execute('Workspace.setUri', localUri)
       await Devcontainer.remove()
     } finally {
       if (containerCli) await Settings.update({ 'devcontainer.containerCli': 'docker' })

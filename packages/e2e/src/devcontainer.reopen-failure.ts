@@ -3,9 +3,10 @@ import { getWorkspaceUri } from '../helpers/getWorkspaceUri.ts'
 
 export const name = 'devcontainer.reopen-failure'
 
-export const test: Test = async ({ Command, expect, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, Locator }) => {
   const localUri = await getWorkspaceUri({ Command }, 'reopen-invalid')
-  await Workspace.setUri(localUri)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  await Command.execute('Workspace.setUri', localUri)
   await Command.executeExtensionCommand('devcontainer.openWorkspace')
   const heading = Locator('.DialogHeading')
   await expect(heading).toHaveText('Could not open devcontainer')

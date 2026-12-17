@@ -3,9 +3,10 @@ import { getWorkspaceUri } from '../helpers/getWorkspaceUri.ts'
 
 export const name = 'devcontainer.reopen-progress-failure'
 
-export const test: Test = async ({ Command, Devcontainer, expect, Locator, QuickPick, Workspace }) => {
+export const test: Test = async ({ Command, Devcontainer, expect, Locator, QuickPick }) => {
   const localUri = await getWorkspaceUri({ Command }, 'javascript-node-24')
-  await Workspace.setUri(localUri)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  await Command.execute('Workspace.setUri', localUri)
   await Devcontainer.setDockerPath(`${new URL(localUri).pathname}/missing-container-cli`)
   try {
     const label = 'Dev Containers: Reopen in Container'

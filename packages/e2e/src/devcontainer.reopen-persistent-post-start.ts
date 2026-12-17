@@ -4,9 +4,10 @@ import { waitForContainerWorkspace } from '../helpers/waitForContainerWorkspace.
 
 export const name = 'devcontainer.reopen-persistent-post-start'
 
-export const test: Test = async ({ Command, Devcontainer, expect, Locator, Panel, QuickPick, Workspace }) => {
+export const test: Test = async ({ Command, Devcontainer, expect, Locator, QuickPick }) => {
   const localUri = await getWorkspaceUri({ Command }, 'reopen-persistent')
-  await Workspace.setUri(localUri)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  await Command.execute('Workspace.setUri', localUri)
   try {
     await QuickPick.open()
     await QuickPick.setValue('>Dev Containers: Reopen in Container')
@@ -40,7 +41,8 @@ export const test: Test = async ({ Command, Devcontainer, expect, Locator, Panel
       throw new Error('The persistent post-start command blocked workspace handoff')
     }
   } finally {
-    await Workspace.setUri(localUri)
+    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+    await Command.execute('Workspace.setUri', localUri)
     await Devcontainer.remove()
   }
 }
