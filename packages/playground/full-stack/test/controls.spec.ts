@@ -74,3 +74,37 @@ test('a hung boot times out and can retry', async ({ page }) => {
   await expect(page.locator('#start')).toBeEnabled()
   await expect(page.locator('#stop')).toBeDisabled()
 })
+
+test('a crashed emulator Worker retries once, then reports the real error and last phase', async ({ page }) => {
+  await page.locator('#start').click()
+  await page.evaluate(() => {
+    const [first] = (globalThis as any).testWorkers
+    first.onerror({
+      colno: 7,
+      filename: 'runtime/out.js',
+      lineno: 42,
+      message: 'RuntimeError: memory access out of bounds',
+      preventDefault() {},
+    })
+  })
+  expect(await page.evaluate(() => (globalThis as any).testWorkers.length)).toBe(2)
+  expect(await page.evaluate(() => (globalThis as any).testWorkers[0].terminated)).toBe(true)
+  await expect(page.getByRole('log')).toContainText('retrying boot after worker crash (attempt 2 of 2)')
+  await expect(page.locator('#start')).toBeDisabled()
+  await page.evaluate(() => {
+    const [, second] = (globalThis as any).testWorkers
+    second.onmessage({ data: { message: 'FULL_STACK_PHASE Running the real CLI up command', type: 'log' } })
+    second.onerror({
+      colno: 1,
+      filename: 'runtime/out.js',
+      lineno: 9,
+      message: 'second crash',
+      preventDefault() {},
+    })
+  })
+  expect(await page.evaluate(() => (globalThis as any).testWorkers.length)).toBe(2)
+  await expect(page.getByRole('status')).toContainText('second crash at runtime/out.js:9:1')
+  await expect(page.getByRole('status')).toContainText('last phase: Running the real CLI up command')
+  await expect(page.locator('#start')).toBeEnabled()
+  await expect(page.locator('#stop')).toBeDisabled()
+})

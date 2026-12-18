@@ -35,13 +35,24 @@ test('the real Node service and CLI create, execute in, and remove a container i
     }
   }
   await page.locator('#start').click()
-  await expect(page.getByRole('status')).toContainText(/Passed:|failed|timed out/, {
-    timeout: 2_710_000,
-  })
-  console.log(await page.getByRole('status').textContent())
-  console.log(await page.getByRole('log').textContent())
-  await expect(page.getByRole('status')).toContainText('Passed:')
-  if (process.env.GITHUB_STEP_SUMMARY) {
-    await appendFile(process.env.GITHUB_STEP_SUMMARY, `${testInfo.project.name} full stack: ${await page.getByRole('status').textContent()}\n`)
+  try {
+    await expect(page.getByRole('status')).toContainText(/Passed:|failed|timed out/, {
+      timeout: 2_710_000,
+    })
+    console.log(await page.getByRole('status').textContent())
+    console.log(await page.getByRole('log').textContent())
+    await expect(page.getByRole('status')).toContainText('Passed:')
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      await appendFile(process.env.GITHUB_STEP_SUMMARY, `${testInfo.project.name} full stack: ${await page.getByRole('status').textContent()}\n`)
+    }
+  } finally {
+    // Phase timings, worker error details and retries live in this log.
+    let log = ''
+    try {
+      log = (await page.getByRole('log').textContent()) || ''
+    } catch {
+      // The page may already be gone; attach whatever evidence remains.
+    }
+    await testInfo.attach('full-stack-output.txt', { body: log, contentType: 'text/plain' })
   }
 })

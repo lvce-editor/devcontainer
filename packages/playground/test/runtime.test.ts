@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createBrowserDevContainer, workspaceFolder } from '../src/browser.ts'
-import { Runtime } from '../src/runtime.ts'
-
+import { defaultBootTimeoutMs, parseBootTimeout, Runtime } from '../src/runtime.ts'
 class FakeWorker {
   onmessage: (event: { data: any }) => void = () => {}
   onerror: (event: any) => void = () => {}
@@ -166,4 +165,49 @@ void test('a worker transport failure settles the command and allows a fresh sta
   const retried = await retry
   assert.equal(retried.ok, true)
   runtime.stop()
+})
+
+void test('boot timeout can be overridden and its message names the last boot phase', async (context) => {
+  context.mock.timers.enable({ apis: ['setTimeout'] })
+  const workers: FakeWorker[] = []
+  const runtime = new Runtime(
+    () => {},
+    () => {
+      const worker = new FakeWorker()
+      workers.push(worker)
+      return worker as unknown as Worker
+    },
+  )
+  runtime.bootTimeoutMs = 300_000
+  const boot = runtime.start()
+  workers[0].emit({ message: 'Loading the bundled image', type: 'progress' })
+  context.mock.timers.tick(120_000)
+  // The default would have failed here; the CI override must keep waiting.
+  assert.equal(workers[0].terminated, false)
+  context.mock.timers.tick(180_000)
+  const result = await boot
+  assert.match(result.errorMessage!, /did not start within 300 seconds \(last step: Loading the bundled image\)/)
+  assert.equal(workers[0].terminated, true)
+})
+
+void test('a ready message that arrives before the timeout settles boot and cancels the timer', async (context) => {
+  context.mock.timers.enable({ apis: ['setTimeout'] })
+  const { runtime, workers } = setup()
+  const boot = runtime.start()
+  workers[0].emit({ message: 'Running...', type: 'progress' })
+  workers[0].emit({ type: 'ready' })
+  const booted = await boot
+  assert.equal(booted.ok, true)
+  context.mock.timers.tick(120_000)
+  assert.equal(workers[0].terminated, false)
+  runtime.stop()
+})
+
+void test('parseBootTimeout honors only whole millisecond values inside the supported range', () => {
+  assert.equal(parseBootTimeout('?bootTimeoutMs=300000'), 300_000)
+  assert.equal(parseBootTimeout(''), defaultBootTimeoutMs)
+  assert.equal(parseBootTimeout('?bootTimeoutMs=abc'), defaultBootTimeoutMs)
+  assert.equal(parseBootTimeout('?bootTimeoutMs=1.5'), defaultBootTimeoutMs)
+  assert.equal(parseBootTimeout('?bootTimeoutMs=5000'), defaultBootTimeoutMs)
+  assert.equal(parseBootTimeout('?bootTimeoutMs=9999999'), defaultBootTimeoutMs)
 })
