@@ -11,6 +11,20 @@ const failure = (errorMessage: string): Result => ({ errorMessage, ok: false })
 const encode = (value: string) => btoa(String.fromCodePoint(...new TextEncoder().encode(value)))
 const decode = (value: string) => new TextDecoder().decode(Uint8Array.from(atob(value), (char) => char.codePointAt(0)!))
 
+export const defaultBootTimeoutMs = 120_000
+const minBootTimeoutMs = 10_000
+const maxBootTimeoutMs = 600_000
+
+// Reads the optional `bootTimeoutMs` page parameter. Only a whole number of
+// milliseconds inside the supported range is honored; anything else keeps the
+// user-facing default.
+export const parseBootTimeout = (search: string): number => {
+  const value = new URLSearchParams(search).get('bootTimeoutMs')
+  if (!value || !/^\d+$/.test(value)) return defaultBootTimeoutMs
+  const milliseconds = Number(value)
+  return milliseconds >= minBootTimeoutMs && milliseconds <= maxBootTimeoutMs ? milliseconds : defaultBootTimeoutMs
+}
+
 export class Runtime {
   private worker?: Worker
   private pending = new Map<number, (result: Result) => void>()
@@ -21,6 +35,11 @@ export class Runtime {
   private queue: Promise<unknown> = Promise.resolve()
   private progress: (message: string) => void
   private createWorker: () => Worker
+  private lastPhase = 'worker start'
+  private lastPhaseAt = performance.now()
+  private lastLog = ''
+  // Milliseconds allowed for the first boot; the page may raise it for slow CI runners.
+  bootTimeoutMs = defaultBootTimeoutMs
   constructor(
     progress: (message: string) => void,
     createWorker = () =>
@@ -36,6 +55,16 @@ export class Runtime {
     this.stop(message)
   }
 
+  private setPhase(phase: string) {
+    this.lastPhase = phase
+    this.lastPhaseAt = performance.now()
+  }
+
+  private describeBootState() {
+    const seconds = ((performance.now() - this.lastPhaseAt) / 1000).toFixed(1)
+    return `last phase "${this.lastPhase}" (${seconds}s ago), last log "${this.lastLog}"`
+  }
+
   start(): Promise<Result> {
     if (this.worker) return Promise.resolve(failure('The environment is already started'))
     return new Promise((resolve) => {
@@ -43,9 +72,22 @@ export class Runtime {
       try {
         const worker = this.createWorker()
         this.worker = worker
-        this.timer = setTimeout(() => this.fail('Linux did not start within 120 seconds. Stop and try again.'), 120_000)
+        this.setPhase('worker created')
+        this.timer = setTimeout(() => {
+          if (this.worker !== worker) return
+          const seconds = Math.round(this.bootTimeoutMs / 1000)
+          console.error(`[Linux] boot timed out after ${seconds}s: ${this.describeBootState()}`)
+          this.fail(`Linux did not start within ${seconds} seconds (last step: ${this.lastPhase}). Stop and try again.`)
+        }, this.bootTimeoutMs)
         worker.onerror = (event) => {
           event.preventDefault()
+          console.error('[Linux] worker error', {
+            colno: event.colno,
+            filename: event.filename,
+            lineno: event.lineno,
+            message: event.message,
+            phase: this.lastPhase,
+          })
           if (this.worker !== worker) return
           this.fail('Linux failed to load. Check your connection and try Start again.')
         }
@@ -59,6 +101,7 @@ export class Runtime {
             }
             case 'log': {
               console.debug('[Linux]', data.message)
+              this.lastLog = String(data.message).slice(0, 200)
               break
             }
             case 'ready': {
@@ -94,7 +137,10 @@ export class Runtime {
               break
             }
             default:
-              if (data.type === 'progress' && data.message) this.progress(data.message)
+              if (data.type === 'progress' && data.message) {
+                this.setPhase(String(data.message).slice(0, 200))
+                this.progress(data.message)
+              }
           }
         }
         worker.postMessage({ type: 'boot' })

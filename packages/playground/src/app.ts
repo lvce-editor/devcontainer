@@ -1,5 +1,5 @@
-import type { Result } from './runtime.ts'
 import { createBrowserDevContainer, configuration, workspaceFolder } from './browser.ts'
+import { parseBootTimeout, Runtime, type Result } from './runtime.ts'
 
 const element = <T extends HTMLElement>(id: string) => document.querySelector(`#${id}`) as T
 const start = element<HTMLButtonElement>('start')
@@ -15,7 +15,10 @@ let starting = false
 const showProgress = (message: string) => {
   if (starting) status.textContent = message
 }
-const lifecycle = createBrowserDevContainer(showProgress)
+// `?bootTimeoutMs=` lets CI allow a slower cold boot; users keep the default.
+const runtime = new Runtime(showProgress)
+runtime.bootTimeoutMs = parseBootTimeout(location.search)
+const lifecycle = createBrowserDevContainer(showProgress, runtime)
 element('config').textContent = JSON.stringify(configuration, null, 2)
 const render = () => {
   start.disabled = starting || running

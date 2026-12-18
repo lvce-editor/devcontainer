@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { appendFile, rename } from 'node:fs/promises'
+import { bootTimeoutMs } from './bootTimeout.ts'
 
 test('real Linux commands, filesystem lifetime, and cancellation on the Pages subpath', async ({ page }, testInfo) => {
   page.on('console', (message) => console.log(`[browser] ${message.text()}`))
@@ -8,7 +9,7 @@ test('real Linux commands, filesystem lifetime, and cancellation on the Pages su
   page.on('request', (request) => {
     requests.push(request.url())
   })
-  await page.goto('./')
+  await page.goto(`./?bootTimeoutMs=${bootTimeoutMs}`)
   const start = page.getByRole('button', { name: 'Start Linux' })
   await expect(start).toBeEnabled()
   expect(requests.filter((url) => url.includes('/runtime/'))).toEqual([])
@@ -50,7 +51,7 @@ test('real Linux commands, filesystem lifetime, and cancellation on the Pages su
 })
 
 test('missing runtime asset fails visibly and can retry', async ({ page }) => {
-  await page.goto('./')
+  await page.goto(`./?bootTimeoutMs=${bootTimeoutMs}`)
   const start = page.getByRole('button', { name: 'Start Linux' })
   await expect(start).toBeEnabled()
   // Remove a generated asset so the actual service-worker fetch receives a 404.
