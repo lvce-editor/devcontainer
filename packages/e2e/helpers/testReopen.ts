@@ -22,7 +22,6 @@ export const verifyReopen = async (
   label = 'Dev Containers: Reopen in Container',
 ): Promise<void> => {
   const localUri = await getWorkspaceUri({ Command }, 'reopen')
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', localUri)
   const hostFile = Locator('.Explorer .TreeItem[aria-label="host-only.txt"]')
   await expect(hostFile).toBeVisible()
@@ -72,7 +71,6 @@ export const verifyReopen = async (
     await Devcontainer.shouldFailToExec('cat', ['container-only.txt'], 'DEVCONTAINER_NOT_RUNNING')
   } finally {
     try {
-      // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
       await Command.execute('Workspace.setUri', localUri)
       await Devcontainer.remove()
     } finally {

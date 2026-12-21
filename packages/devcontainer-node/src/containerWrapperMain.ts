@@ -29,9 +29,13 @@ const main = async (): Promise<number> => {
   })
 }
 
-try {
-  process.exitCode = await main()
-} catch (error) {
-  process.stderr.write(`${containerWrapperName}: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`)
-  process.exitCode = 1
+const start = async (): Promise<void> => {
+  try {
+    process.exitCode = await main()
+  } catch (error) {
+    process.stderr.write(`${containerWrapperName}: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`)
+    process.exitCode = 1
+  }
 }
+
+start()

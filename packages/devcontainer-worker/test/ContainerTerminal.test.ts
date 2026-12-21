@@ -25,13 +25,13 @@ test('launches a PTY through devcontainer exec with the configured environment a
   connect()
   const options = await getOptions()
   expect(options.command).toBe(process.execPath)
-  expect(options.env).toEqual({ ELECTRON_RUN_AS_NODE: '1' })
+  expect(options.env).toStrictEqual({ ELECTRON_RUN_AS_NODE: '1' })
   expect(options.cwd).toBe(workspaceFolder)
-  expect(options.disposeCommand).toEqual({
+  expect(options.disposeCommand).toStrictEqual({
     args: ['test-token'],
     command: 'devcontainer.disposeTerminal',
   })
-  expect(options.args).toEqual([
+  expect(options.args).toStrictEqual([
     expect.stringContaining('devcontainer.js'),
     'exec',
     '--workspace-folder',
@@ -63,7 +63,7 @@ test('preparation failures use the normal terminal error path without evaluating
   createSession.mockRejectedValueOnce(new Error(message))
   const options = await getOptions()
   expect(options.command).toBe(process.execPath)
-  expect(options.env).toEqual({ ELECTRON_RUN_AS_NODE: '1' })
+  expect(options.env).toStrictEqual({ ELECTRON_RUN_AS_NODE: '1' })
   expect(options.args.at(-1)).toBe(message)
   expect(options.args[1]).not.toContain(message)
   expect(options.disposeCommand).toBeUndefined()

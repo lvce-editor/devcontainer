@@ -9,7 +9,7 @@ test('getCliReadConfigurationArgs', () => {
     DevContainerCli.getCliReadConfigurationArgs({
       workspaceFolder: '/workspace',
     }),
-  ).toEqual(['read-configuration', '--workspace-folder', '/workspace', '--docker-path', 'docker'])
+  ).toStrictEqual(['read-configuration', '--workspace-folder', '/workspace', '--docker-path', 'docker'])
 })
 
 test('getCliUpArgs', () => {
@@ -17,7 +17,7 @@ test('getCliUpArgs', () => {
     DevContainerCli.getCliUpArgs({
       workspaceFolder: '/workspace',
     }),
-  ).toEqual([
+  ).toStrictEqual([
     'up',
     '--workspace-folder',
     '/workspace',
@@ -63,7 +63,7 @@ test('getDefaultWaitForOverride waits through post-create only when unset', () =
       image: 'alpine',
       postCreateCommand: 'npm install',
     }),
-  ).toEqual({
+  ).toStrictEqual({
     features: { 'example/feature': {} },
     image: 'alpine',
     postCreateCommand: 'npm install',
@@ -80,7 +80,7 @@ test('getCliExecArgs', () => {
       command: 'node',
       workspaceFolder: '/workspace',
     }),
-  ).toEqual(['exec', '--workspace-folder', '/workspace', '--docker-path', 'docker', 'node', '--version'])
+  ).toStrictEqual(['exec', '--workspace-folder', '/workspace', '--docker-path', 'docker', 'node', '--version'])
 })
 
 test('getDockerStopArgs', () => {
@@ -88,7 +88,7 @@ test('getDockerStopArgs', () => {
     DevContainerCli.getDockerStopArgs({
       containerId: 'abc123',
     }),
-  ).toEqual(['stop', 'abc123'])
+  ).toStrictEqual(['stop', 'abc123'])
 })
 
 test('getDockerRemoveArgs', () => {
@@ -96,7 +96,7 @@ test('getDockerRemoveArgs', () => {
     DevContainerCli.getDockerRemoveArgs({
       containerId: 'abc123',
     }),
-  ).toEqual(['rm', '-f', 'abc123'])
+  ).toStrictEqual(['rm', '-f', 'abc123'])
 })
 
 afterEach(() => {
@@ -111,7 +111,7 @@ test('passes the configured Docker path as a separate CLI argument', () => {
       command: 'node',
       workspaceFolder: '/workspace',
     }),
-  ).toEqual(['exec', '--workspace-folder', '/workspace', '--docker-path', '/missing docker', 'node'])
+  ).toStrictEqual(['exec', '--workspace-folder', '/workspace', '--docker-path', '/missing docker', 'node'])
 })
 
 test('missing Docker returns an error result without throwing', async () => {

@@ -40,9 +40,10 @@ test('persistent hooks stream bounded logs without blocking or launching twice',
   expect(before.running).toBe(true)
   expect(before.output).toHaveLength(1024 * 1024)
   await LifecycleCommands.start('/workspace', 'container', path, '/tools/docker')
-  expect(LifecycleCommands.getProgress('/workspace')).toEqual(before)
+  expect(LifecycleCommands.getProgress('/workspace')).toStrictEqual(before)
   LifecycleCommands.remove('container')
-  expect(LifecycleCommands.getProgress('/workspace')).toEqual({
+  expect(LifecycleCommands.getProgress('/workspace')).toStrictEqual({
+    errorMessage: undefined,
     output: '',
     running: false,
   })

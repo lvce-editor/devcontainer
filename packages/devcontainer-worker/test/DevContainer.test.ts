@@ -139,10 +139,10 @@ test('stop - stores stopped state after docker stop', async () => {
     },
   })
 
-  expect(await DevContainer.stop({ workspaceFolder })).toEqual({
+  expect(await DevContainer.stop({ workspaceFolder })).toStrictEqual({
     ok: true,
   })
-  expect(stopped).toEqual(['container-1'])
+  expect(stopped).toStrictEqual(['container-1'])
   expect(await DevContainer.getState({ workspaceFolder })).toMatchObject({
     containerId: 'container-1',
     status: 'stopped',
@@ -193,11 +193,11 @@ test('remove - clears state after docker remove', async () => {
     dockerStopContainer: async () => ({ ok: true }),
   })
 
-  expect(await DevContainer.remove({ workspaceFolder })).toEqual({
+  expect(await DevContainer.remove({ workspaceFolder })).toStrictEqual({
     ok: true,
   })
-  expect(removed).toEqual(['container-1'])
-  expect(await DevContainer.getState({ workspaceFolder })).toEqual({
+  expect(removed).toStrictEqual(['container-1'])
+  expect(await DevContainer.getState({ workspaceFolder })).toStrictEqual({
     status: 'stopped',
   })
 })
@@ -235,13 +235,13 @@ test('openWorkspace builds, checks the remote folder, and resolves lifecycle com
     }),
   })
   const [first, second] = await Promise.all([DevContainer.openWorkspace({ workspaceFolder }), DevContainer.openWorkspace({ workspaceFolder })])
-  expect(first).toEqual({
+  expect(first).toStrictEqual({
     ok: true,
     workspaceUri: ContainerUri.create(workspaceFolder),
   })
-  expect(second).toEqual(first)
-  expect(operations).toEqual(['build', 'connect'])
-  expect(await DevContainer.stop({ workspaceFolder: 'devcontainers:///abc123' })).toEqual({ ok: true })
+  expect(second).toStrictEqual(first)
+  expect(operations).toStrictEqual(['build', 'connect'])
+  expect(await DevContainer.stop({ workspaceFolder: 'devcontainers:///abc123' })).toStrictEqual({ ok: true })
 })
 
 test('openWorkspace does not connect after a failed build', async () => {
@@ -256,7 +256,7 @@ test('openWorkspace does not connect after a failed build', async () => {
     dockerRemoveContainer: async () => ({ ok: true }),
     dockerStopContainer: async () => ({ ok: true }),
   })
-  expect(await DevContainer.openWorkspace({ workspaceFolder })).toEqual({
+  expect(await DevContainer.openWorkspace({ workspaceFolder })).toStrictEqual({
     errorMessage: 'build failed',
     ok: false,
   })
@@ -299,5 +299,5 @@ test('forwarding failures retain the container id for cleanup', async () => {
   expect(await DevContainer.up({ workspaceFolder })).toMatchObject({
     ok: false,
   })
-  expect(await DevContainer.remove({ workspaceFolder })).toEqual({ ok: true })
+  expect(await DevContainer.remove({ workspaceFolder })).toStrictEqual({ ok: true })
 })

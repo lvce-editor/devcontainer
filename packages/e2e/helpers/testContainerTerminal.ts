@@ -15,7 +15,6 @@ export const verifyContainerTerminal = async (
   verifyDisposal = false,
 ): Promise<void> => {
   const localUri = await getWorkspaceUri({ Command }, 'reopen')
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', localUri)
   await FileSystem.writeFile(`${localUri}/.progress-release`, '')
   try {
@@ -25,7 +24,6 @@ export const verifyContainerTerminal = async (
     const workspaceUri = await waitForContainerWorkspace({ Command })
     const containerFile = Locator('.Explorer .TreeItem[aria-label="container-only.txt"]')
     await expect(containerFile).toBeVisible()
-    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
     await Command.execute('Layout.showPanel', 'Terminals')
     const terminal = Locator('.XtermTerminal')
     await expect(terminal).toBeVisible()
@@ -36,9 +34,7 @@ export const verifyContainerTerminal = async (
     await expect(terminal).toContainText('built inside the devcontainer')
     await Devcontainer.shouldHaveExecOutput('cat', ['/container-workspace/terminal-created.txt'], 'terminal-created')
     for (let index = 0; index < 3; index++) {
-      // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
       await Command.execute('Layout.showPanel', 'Problems')
-      // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
       await Command.execute('Layout.showPanel', 'Terminals')
       await expect(containerFile).toBeVisible()
       if ((await Command.execute('Workspace.getUri')) !== workspaceUri) {
@@ -69,7 +65,6 @@ export const verifyContainerTerminal = async (
       )
     }
   } finally {
-    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
     await Command.execute('Workspace.setUri', localUri)
     await Devcontainer.remove()
   }

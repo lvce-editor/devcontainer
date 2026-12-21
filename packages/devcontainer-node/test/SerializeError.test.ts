@@ -7,7 +7,7 @@ test('serializeError - error with code', () => {
 
   const result = SerializeError.serializeError(error)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     errorCode: 'ERR_TEST',
     errorMessage: 'test error',
     errorStack: error.stack,
@@ -21,7 +21,7 @@ test('serializeError - object with message', () => {
     stack: 'stack',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     errorCode: 'ERR_TEST',
     errorMessage: 'test error',
     errorStack: 'stack',
@@ -31,7 +31,7 @@ test('serializeError - object with message', () => {
 test('serializeError - string', () => {
   const result = SerializeError.serializeError('test error')
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     errorCode: undefined,
     errorMessage: 'test error',
     errorStack: undefined,
@@ -41,7 +41,7 @@ test('serializeError - string', () => {
 test('serializeError - unknown value', () => {
   const result = SerializeError.serializeError({})
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     errorCode: undefined,
     errorMessage: 'Unknown error',
     errorStack: undefined,

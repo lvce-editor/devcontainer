@@ -6,7 +6,6 @@ export const name = 'devcontainer.reopen-persistent-post-start'
 
 export const test: Test = async ({ Command, Devcontainer, expect, Locator, QuickPick }) => {
   const localUri = await getWorkspaceUri({ Command }, 'reopen-persistent')
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', localUri)
   try {
     await QuickPick.open()
@@ -42,7 +41,6 @@ export const test: Test = async ({ Command, Devcontainer, expect, Locator, Quick
       throw new Error('The persistent post-start command blocked workspace handoff')
     }
   } finally {
-    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
     await Command.execute('Workspace.setUri', localUri)
     await Devcontainer.remove()
   }
