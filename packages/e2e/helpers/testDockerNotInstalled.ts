@@ -6,7 +6,6 @@ export const verifyDockerNotInstalled = async ({ Command, Devcontainer }: Pick<P
   // eslint-disable-next-line e2e/no-nondeterministic-values -- each run needs its own workspace folder: dev container connections/containers are keyed by workspace path and the copy persists across reloads
   const targetUri = sourceUri.replace('/fixtures/javascript-node-24', () => `/.tmp/fixtures/docker-not-installed-${crypto.randomUUID()}`)
   await Command.execute('FileSystem.copy', sourceUri, targetUri)
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', targetUri)
   await Devcontainer.setDockerPath(`${new URL(targetUri).pathname}/missing-docker`)
   try {

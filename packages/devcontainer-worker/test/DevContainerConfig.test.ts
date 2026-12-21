@@ -25,7 +25,7 @@ test('detect - .devcontainer/devcontainer.json', async () => {
   const configPath = join(configDir, 'devcontainer.json')
   await writeFile(configPath, '{}')
 
-  expect(await DevContainerConfig.detect({ workspaceFolder })).toEqual({
+  expect(await DevContainerConfig.detect({ workspaceFolder })).toStrictEqual({
     configPath,
     found: true,
     workspaceFolder,
@@ -37,7 +37,7 @@ test('detect - .devcontainer.json', async () => {
   const configPath = join(workspaceFolder, '.devcontainer.json')
   await writeFile(configPath, '{}')
 
-  expect(await DevContainerConfig.detect({ workspaceFolder })).toEqual({
+  expect(await DevContainerConfig.detect({ workspaceFolder })).toStrictEqual({
     configPath,
     found: true,
     workspaceFolder,
@@ -47,7 +47,7 @@ test('detect - .devcontainer.json', async () => {
 test('detect - missing config', async () => {
   const workspaceFolder = await createWorkspace()
 
-  expect(await DevContainerConfig.detect({ workspaceFolder })).toEqual({
+  expect(await DevContainerConfig.detect({ workspaceFolder })).toStrictEqual({
     configPath: undefined,
     found: false,
     workspaceFolder,

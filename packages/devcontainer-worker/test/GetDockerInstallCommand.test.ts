@@ -53,7 +53,7 @@ exit ${fail ? 22 : 0}
       expect(await readFile(marker, 'utf8')).toBe('installed')
     }
     const { readdir } = await import('node:fs/promises')
-    expect(await readdir(temporary)).toEqual([])
+    expect(await readdir(temporary)).toStrictEqual([])
   } finally {
     await rm(directory, { force: true, recursive: true })
   }

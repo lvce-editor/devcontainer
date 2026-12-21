@@ -24,4 +24,4 @@ export const deactivate = (): void => {
   void Progress.deactivateWorkspaceProgress()
 }
 
-await activate()
+activate()

@@ -55,8 +55,8 @@ test.each([undefined, 'podman'])(
     DevContainerState.reset()
 
     expect(await WorkspaceFolder.toPath(`${ContainerUri.create(workspaceFolder)}/file.txt`)).toBe(workspaceFolder)
-    expect(DevContainerState.get(workspaceFolder)).toEqual(state)
-    expect(inspectedEngines).toEqual([containerCli])
+    expect(DevContainerState.get(workspaceFolder)).toStrictEqual(state)
+    expect(inspectedEngines).toStrictEqual([containerCli])
 
     DevContainerState.reset()
     running = false
@@ -114,7 +114,7 @@ test('restores saved forwarding once for concurrent requests and skips stopped c
   await DevContainerState.persist(workspaceFolder)
   DevContainerState.reset()
   await Promise.all([DevContainerState.restore('abc123'), DevContainerState.restore(workspaceFolder)])
-  expect(forwarded).toEqual([
+  expect(forwarded).toStrictEqual([
     expect.objectContaining({
       containerId: 'abc123',
       forwardPorts: [3000],

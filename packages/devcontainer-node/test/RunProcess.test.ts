@@ -54,7 +54,7 @@ test('streams stdout and stderr before exit and preserves split UTF-8', async ()
     await writeFile(release, '')
     const result = await pending
     await rm(directory, { force: true, recursive: true })
-    expect(result).toEqual({
+    expect(result).toStrictEqual({
       exitCode: 0,
       stderr: 'building layer 1\n',
       stdout: '✓\n',
@@ -71,7 +71,7 @@ test('passes the child process environment', async () => {
       ELECTRON_RUN_AS_NODE: '1',
     },
   })
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     exitCode: 0,
     stderr: '',
     stdout: '1\n',

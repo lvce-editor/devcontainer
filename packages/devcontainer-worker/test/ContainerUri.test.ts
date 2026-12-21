@@ -9,12 +9,12 @@ test('creates readable workspace URIs and preserves paths inside the container',
 
   expect(uri).toContain('my%20project%21!')
   expect(uri).toMatch(/^devcontainers:\/\//)
-  expect(ContainerUri.parse(uri)).toEqual({
+  expect(ContainerUri.parse(uri)).toStrictEqual({
     id: `workspace:${workspaceFolder}`,
     path: '',
     workspaceFolder,
   })
-  expect(ContainerUri.parse(`${uri}/src/a%20b.ts`)).toEqual({
+  expect(ContainerUri.parse(`${uri}/src/a%20b.ts`)).toStrictEqual({
     id: `workspace:${workspaceFolder}`,
     path: 'src/a b.ts',
     workspaceFolder,
@@ -26,7 +26,7 @@ test('round-trips Windows workspace paths', () => {
   const uri = ContainerUri.create(workspaceFolder)
 
   expect(uri).toBe('devcontainers:///C:/Users/simon/my%20project%21!')
-  expect(ContainerUri.parse(uri)).toEqual({
+  expect(ContainerUri.parse(uri)).toStrictEqual({
     id: `workspace:${workspaceFolder}`,
     path: '',
     workspaceFolder,
@@ -34,7 +34,7 @@ test('round-trips Windows workspace paths', () => {
 })
 
 test('continues to parse saved container-id URIs', () => {
-  expect(ContainerUri.parse('devcontainers:///abc123/src/a%20b.ts')).toEqual({
+  expect(ContainerUri.parse('devcontainers:///abc123/src/a%20b.ts')).toStrictEqual({
     id: 'abc123',
     path: 'src/a b.ts',
   })

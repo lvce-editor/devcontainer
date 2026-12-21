@@ -53,7 +53,7 @@ test('starts the packaged Dev Containers process and invokes a representative co
       workspaceFolder: '/tmp/devcontainer-process-test',
     })
 
-    expect(result).toEqual({ status: 'stopped' })
+    expect(result).toStrictEqual({ status: 'stopped' })
 
     await expect(
       rpc.invoke('DevContainer.openWorkspace', {

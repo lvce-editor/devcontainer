@@ -35,8 +35,8 @@ test('bounds simultaneous container file processes and drains queued reads', asy
       await new Promise<void>((resolve) => setImmediate(resolve))
       pending.shift()!(success)
     }
-    expect(await Promise.all(reads)).toEqual(paths.map(() => 'content'))
-    expect(started).toEqual(paths)
+    expect(await Promise.all(reads)).toStrictEqual(paths.map(() => 'content'))
+    expect(started).toStrictEqual(paths)
     expect(peak).toBeLessThanOrEqual(8)
   } finally {
     runProcess.mockReset()
