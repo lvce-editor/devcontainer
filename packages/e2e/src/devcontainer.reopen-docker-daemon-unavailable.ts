@@ -12,7 +12,7 @@ export const test: Test = async ({ Command, Devcontainer, expect, Locator }) => 
     const message = Locator('.DialogMessage')
     await expect(message).toContainText('Could not connect to Docker. Start Docker')
     const code = Locator('.DialogErrorCode')
-    await expect(code).toContainText('E_DOCKER_DAEMON_NOT_RUNNING')
+    await expect(code).toContainText('E_DEVCONTAINER_START_DOCKER_NOT_RUNNING')
     if ((await Command.execute('Workspace.getUri')) !== localUri) {
       throw new Error('Failed startup must preserve the local workspace')
     }

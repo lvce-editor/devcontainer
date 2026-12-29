@@ -78,7 +78,7 @@ await test('SSH rejection shows the real error and leaves the workspace unchange
 
 await test('missing Docker opens one structured dialog without a duplicate notification or rejection', async () => {
   result = {
-    errorCode: 'E_DOCKER_NOT_INSTALLED',
+    errorCode: 'E_DEVCONTAINER_START_DOCKER_NOT_INSTALLED',
     errorMessage: 'stack trace',
     missingExecutable: 'docker',
     ok: false,
@@ -88,14 +88,14 @@ await test('missing Docker opens one structured dialog without a duplicate notif
   assert.equal(calls[0][0], 'Dialog.show')
   assert.partialDeepStrictEqual(calls[0][1], {
     actionCommand: 'devcontainer.installDocker',
-    errorCode: 'E_DOCKER_NOT_INSTALLED',
+    errorCode: 'E_DEVCONTAINER_START_DOCKER_NOT_INSTALLED',
     title: 'Error: Docker executable not found',
   })
 })
 
 await test('an unavailable Docker daemon shows a readable dialog with its code and full logs', async () => {
   result = {
-    errorCode: 'E_DOCKER_DAEMON_NOT_RUNNING',
+    errorCode: 'E_DEVCONTAINER_START_DOCKER_NOT_RUNNING',
     errorMessage: 'DevContainerNode.cliUp failed with exit code 1',
     ok: false,
   }
@@ -106,13 +106,46 @@ await test('an unavailable Docker daemon shows a readable dialog with its code a
       {
         actionCommand: 'devcontainer.showLogs',
         actionLabel: 'Show Full Logs',
-        errorCode: 'E_DOCKER_DAEMON_NOT_RUNNING',
+        errorCode: 'E_DEVCONTAINER_START_DOCKER_NOT_RUNNING',
         message: 'Could not connect to Docker. Start Docker or check your Docker connection, then run Reopen in Container again.',
         title: 'Could not open devcontainer',
         type: 'error',
       },
     ],
   ])
+})
+
+await test('an unsupported Docker version shows its code and versions in the error dialog', async () => {
+  result = {
+    errorCode: 'E_DEVCONTAINER_START_DOCKER_OLD',
+    errorMessage: 'Docker is too old for this daemon: client API version 1.24, minimum supported API version 1.44.',
+    ok: false,
+  }
+  await Commands.openWorkspace()
+  assert.equal(calls.length, 1)
+  assert.partialDeepStrictEqual(calls[0][1], {
+    errorCode: 'E_DEVCONTAINER_START_DOCKER_OLD',
+    title: 'Error: Could not open devcontainer',
+  })
+  assert.match((calls[0][1] as { message: string }).message, /client API version 1\.24, minimum supported API version 1\.44/)
+})
+
+await test('an unknown startup failure shows full logs with its code', async () => {
+  result = {
+    errorCode: 'E_DEVCONTAINER_START_UNKNOWN_ERROR',
+    errorMessage: 'pull access denied for example/image',
+    ok: false,
+  }
+  await Commands.openWorkspace()
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0][0], 'Dialog.show')
+  assert.partialDeepStrictEqual(calls[0][1], {
+    actionCommand: 'devcontainer.showLogs',
+    actionLabel: 'Show Full Logs',
+    errorCode: 'E_DEVCONTAINER_START_UNKNOWN_ERROR',
+    title: 'Could not open devcontainer',
+  })
+  assert.match((calls[0][1] as { message: string }).message, /pull access denied for example\/image/)
 })
 
 await test('install action opens a fresh terminal before sending the host install command', async () => {

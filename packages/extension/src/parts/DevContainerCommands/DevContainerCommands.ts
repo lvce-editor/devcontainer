@@ -63,7 +63,15 @@ export const openWorkspace = async (): Promise<void> => {
     }
     if (!result.ok || !result.workspaceUri?.startsWith('devcontainers:///')) {
       await Progress.appendLine(`Failed to open devcontainer workspace: ${result.errorMessage || 'Unknown error'}`)
-      if (result.errorCode && ['E_DOCKER_DAEMON_NOT_RUNNING', 'DEVCONTAINER_CLI_ERROR', 'DEVCONTAINER_JSON_PARSE_ERROR'].includes(result.errorCode)) {
+      if (
+        result.errorCode &&
+        [
+          'E_DEVCONTAINER_START_DOCKER_NOT_RUNNING',
+          'E_DEVCONTAINER_START_UNKNOWN_ERROR',
+          'DEVCONTAINER_CLI_ERROR',
+          'DEVCONTAINER_JSON_PARSE_ERROR',
+        ].includes(result.errorCode)
+      ) {
         await BuildError.showError(result, originalWorkspace)
         return
       }

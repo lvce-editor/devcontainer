@@ -10,6 +10,7 @@ import * as ContainerFileSystem from '../ContainerFileSystem/ContainerFileSystem
 import * as ForwardPorts from '../ForwardPorts/ForwardPorts.ts'
 import * as LifecycleCommands from '../LifecycleCommands/LifecycleCommands.ts'
 import * as RunProcess from '../RunProcess/RunProcess.ts'
+import * as StartupError from '../StartupError/StartupError.ts'
 
 export interface CliCommandSuccess {
   commandName: string
@@ -288,7 +289,7 @@ export const cliUp = async (options: WorkspaceOptions): Promise<CliCommandResult
       await rm(overrideConfigDirectory, { force: true, recursive: true })
     }
   }
-  if (!result.ok) return result
+  if (!result.ok) return StartupError.getStartupError(result)
   const json = result.json as {
     containerId: string
     remoteUser?: string
