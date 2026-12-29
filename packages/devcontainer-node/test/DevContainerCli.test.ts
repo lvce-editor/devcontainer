@@ -128,7 +128,7 @@ test('cliUp preserves the missing Docker cause, error code, and raw output', asy
     DevContainerCli.setDockerPath(dockerPath)
     const result = await DevContainerCli.cliUp({ workspaceFolder })
     expect(result).toMatchObject({
-      errorCode: 'E_DOCKER_NOT_INSTALLED',
+      errorCode: 'E_DEVCONTAINER_START_DOCKER_NOT_INSTALLED',
       errorMessage: expect.stringContaining(`Container executable ${dockerPath} was not found`),
       exitCode: 1,
       missingExecutable: dockerPath,

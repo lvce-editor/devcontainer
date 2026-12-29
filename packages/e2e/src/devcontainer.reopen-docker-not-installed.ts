@@ -20,7 +20,7 @@ export const test: Test = async ({ Command, Devcontainer, expect, Locator, Quick
     const heading = Locator('.DialogHeading')
     await expect(heading).toHaveText('Error: Docker executable not found')
     const errorCode = Locator('.DialogErrorCode')
-    await expect(errorCode).toContainText('E_DOCKER_NOT_INSTALLED')
+    await expect(errorCode).toContainText('E_DEVCONTAINER_START_DOCKER_NOT_INSTALLED')
     await expect(errorMessage).toContainText('Install Docker or check its configured path')
     const installButton = Locator('.DialogButtonsRow button[name="Action"]')
     await expect(installButton).toHaveText('Install Docker')
